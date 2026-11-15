@@ -14,6 +14,8 @@
 >
 > One unprovisioned lab tag. AI-assisted static analysis and partial firmware emulation, with PCB correlation and a reported hardware NFC SELECT check. No demonstrated end-to-end RF attack or provisioned-key extraction in the published evidence.
 
+![Resumen: análisis estático, emulación parcial y hardware](docs/overview.svg)
+
 ### ✨ Highlights
 
 - 🔬 **Bottom-up function analysis** (app + bootloader/BIM) in **IDA Pro / Hex-Rays**, documented in the reversing log. The complete IDB is not distributed, so the function total is not independently reproducible from this repository.
