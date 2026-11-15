@@ -61,6 +61,16 @@ MCU **TI CC2640R2F** · rol: **ESL** (pantalla e-paper 2.13″ 122×250, SSD1675
 **dual-PHY** (2-FSK GenFSK + BLE5) sobre **TI-RTOS** (sin stack BLE/ICall) · NFC **Type-4** sobre SPI
 (chip **Fudan FM11NC08S**) · OTA/imagen **cifrada AES-128** pero **sin firma**. Placa `HS_EL5102`.
 
+## 📸 El hardware
+
+<p align="center">
+  <img src="hardware/pcb_front.png" alt="PCB — cara frontal" width="46%">
+  &nbsp;&nbsp;
+  <img src="hardware/pcb_back.png" alt="PCB — cara trasera" width="46%">
+</p>
+
+<p align="center"><sub>Placa <code>HS_EL5102</code> (caras frontal y trasera). Visibles: MCU <b>CC2640R2F</b> + XTAL 24 MHz, chip NFC <b>FM11NC08S</b>, conector del panel e-paper y la cabecera de debug poblada (JTAG/SWD + UART del bootloader). El análisis se contrastó 1:1 con esta foto — ver §14.1 de <code>docs/firmware-architecture.md</code>.</sub></p>
+
 ## Resumen de hallazgos
 
 El firmware **no verifica autenticidad criptográfica**: la integridad es solo CRC16 (BIM) y MD5 sin
