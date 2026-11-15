@@ -1,0 +1,30 @@
+# === Firmware e IDB: NO se distribuyen (propiedad de Hanshow/TI) ===
+*.bin
+*.i64
+*.id0
+*.id1
+*.id2
+*.nam
+*.til
+*.idb
+*crash-*/
+
+# === Exportes de símbolos/tipos derivados del SDK/ROM de TI ===
+*.idc
+ble_r2.symbols.*
+driverlib.elf.*
+rtos_rom*.elf.*
+
+# === Secretos y entorno local ===
+aes-keys.txt
+backups/
+.venv/
+__pycache__/
+*.pyc
+
+# === Material crudo pesado / datasheet de terceros ===
+*.xcf
+IMG_*.jpeg
+IMG_*.jpg
+*-run.log
+DEPG*.pdf

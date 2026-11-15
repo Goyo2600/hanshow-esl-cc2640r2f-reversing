@@ -1,0 +1,37 @@
+MIT License
+
+Copyright (c) 2026 Goyo2600
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+ALCANCE DE ESTA LICENCIA / SCOPE
+
+Esta licencia MIT cubre ÚNICAMENTE el trabajo original de este repositorio: la
+documentación de análisis, los scripts PoC, las herramientas y el flujo de
+trabajo. NO cubre ni distribuye el firmware de la etiqueta (propiedad de
+Hanshow), la ROM/SDK de Texas Instruments, ni las bases de datos de IDA Pro
+derivadas de ellos; esos artefactos no se incluyen en este repositorio. Las
+marcas y nombres de producto pertenecen a sus respectivos dueños.
+
+This MIT license covers ONLY the original work herein (analysis write-ups, PoC
+scripts, tooling, workflow). It does NOT cover or redistribute the tag firmware
+(Hanshow), the Texas Instruments ROM/SDK, or IDA Pro databases derived from
+them; those artifacts are not included in this repository.
