@@ -4,9 +4,17 @@ Resultado del reversing en IDA Pro. El fabricante se identifica por la cadena `h
 presente en el BIM. Los hallazgos describen el **modelo de confianza del arranque y de la
 actualización OTA**; cada uno indica su precondición, impacto y nivel de confianza.
 
-> **Estado:** borrador técnico interno. Antes de cualquier publicación, ver §"Divulgación".
+> **Estado:** informe de investigación publicado; no validado por el fabricante.
+> Los 11 identificadores incluyen F-06 informativo; no equivalen a 11 vulnerabilidades
+> confirmadas de forma independiente. Las severidades son estimaciones del análisis, no CVSS
+> validados ni CVE asignados en este repositorio.
 > La unidad analizada está **sin provisionar** (NV de claves borrada); varias conclusiones sobre
 > el material de clave se infieren del código, no de valores reales.
+> **Lectura de los impactos:** las afirmaciones sobre extracción de claves aprovisionadas,
+> ejecución por RF y alcance entre etiquetas son consecuencias potenciales condicionadas,
+> no resultados demostrados en campo. La emulación usa stubs y claves sintéticas. La prueba
+> física NFC descrita acredita solo activación y primer SELECT pre-auth, no lectura OOB.
+> Véase [la revisión de consistencia](consistency-review.md).
 
 ---
 
@@ -72,8 +80,10 @@ depuración del SoC están habilitadas (F-05).
   `g_aes_key_sel` (0x20004014); verificación MD5 en `app_ota_image_verify_and_reset` (0x4948);
   `bim_ota_record_load_is_pending` (0x1F07C, antes mal llamada `app_flash_signature_check` — **no**
   verifica firma).
-- **Confianza:** alta (no hay firma; esquema y origen de clave claros por disasm). El modo AES exacto
-  (ECB vs CTR) queda `_hard` sin la fuente del CRYPTO en ROM.
+- **Confianza:** alta según el análisis estático publicado (ausencia de firma y esquema de clave).
+  El modo ECB se identifica desde el dispatcher y las envolturas de la app, como se documenta
+  arriba y en F-07; la antigua duda ECB/CTR queda sustituida por esa evidencia. La primitiva
+  hardware CRYPTO no se ejecuta en Unicorn: se modela en Python.
 
 ### F-02 · Copia OTA del BIM sin validación de destino ni longitud
 - **Severidad:** Alta.
@@ -133,7 +143,8 @@ depuración del SoC están habilitadas (F-05).
   test poblada** (2×4, soldada) rotulada en silk `TEST · RXD · TMS · VCC / TXD · TCK · NRST · GND`,
   es decir **JTAG/SWD (TMS/TCK/NRST), UART de servicio (RXD/TXD) y el pin TEST** (entrada al
   bootloader ROM) accesibles directamente. No solo las fusibles están abiertas (CCFG): el arnés de
-  depuración se deja **físicamente expuesto en producción**. Ver §14.1 de `firmware-architecture.md`.
+  depuración se deja **físicamente expuesto en la unidad fotografiada**. No se ha comprobado que esta
+  configuración sea común a unidades de producción aprovisionadas. Ver §14.1 de `firmware-architecture.md`.
 - **Confianza:** alta (CCFG + evidencia física en placa).
 
 ### F-06 · (Informativo) Ruta de flash externa muerta
@@ -160,7 +171,9 @@ depuración del SoC están habilitadas (F-05).
   del dispositivo por NFC sin tocar la radio ni el BIM; clave NFC separada de la de transporte.
 - **Atacante NFC SIN credenciales, en proximidad (F-09, el peor caso nuevo):** con sólo acercar un
   lector malicioso **extrae la clave AES de transporte** del SRAM (OOB read del parser APDU) y, con
-  ella, puede firmar/cifrar OTA e imágenes para **todo el parque** por RF (F-01). Elimina la barrera
+  ella, podría cifrar OTA e imágenes para las unidades que realmente compartan clave y sean
+  compatibles con el enlace RF (F-01). No hay una firma criptográfica que "firmar" ni evidencia
+  de que todo un parque comparta clave. Elimina la barrera
   de "hace falta JTAG/acceso físico invasivo": basta proximidad NFC a **una** etiqueta. También
   corrupción/DoS por NFC (F-10). Es la vía de ataque de mayor impacto y menor coste del conjunto.
 - **Atacante RF con la clave de transporte (F-11, impacto de negocio):** con la clave (extraíble por
@@ -263,21 +276,20 @@ depuración del SoC están habilitadas (F-05).
   ni una vez** → fuga confirmada **pre-autenticación**. Control: el mismo READ con `P1=0,P2=0`
   apunta a `0x20003C54` (zona del fichero) y **no** filtra la clave → la causa es el offset del
   lector sin validar.
-- **Confirmación sobre silicio (Proxmark, 14443-4/T=CL):** sobre una unidad real se activa el tag
-  (ATQA 0x0044, SAK 0x20, ATS presente → ISO14443-4) y el **primer `SELECT` responde `9000` SIN
-  autenticación previa**, lo que confirma que la **máquina de estados APDU es alcanzable pre-auth en
-  hardware** (la salvedad que la emulación no podía cubrir queda resuelta). El volcado efectivo de
-  los 16 bytes de la clave es **reproducible pero NO se documenta aquí**: produce el secreto
-  directamente accionable (clave de transporte, potencialmente de parque) y se reserva para
-  **demostración ante el fabricante bajo divulgación coordinada**, sobre hardware controlado. El
-  valor de clave, si llega a volcarse para registro propio, va sólo a `aes-keys.txt`.
+- **Comprobación física limitada descrita (Proxmark, 14443-4/T=CL):** el análisis previo
+  informa de activación del tag y respuesta `9000` al primer `SELECT` sin autenticación.
+  Esto respalda únicamente la alcanzabilidad de esa primera operación APDU en la unidad
+  probada. **No demuestra la lectura fuera de límites, la recuperación de 16 bytes de clave
+  ni la cadena posterior sobre hardware aprovisionado.** No se aporta aquí una captura bruta
+  de esa comprobación física para verificación independiente. La extracción real de clave
+  permanece pendiente de validación documentada; no se infiere de un SELECT correcto.
 - **Ubicación:** `nfc_t4t_session_loop` (0x18C4), sitio de TX en **0x1D34**; falta un
   `if (offset + Lc > file_len) return 0x6A86/0x6282`.
 - **Recomendación:** validar offset y longitud contra el tamaño real del fichero T4T antes de
   servir; nunca derivar el puntero de P1/P2 sin clamp.
-- **Confianza:** **alta** — OOB y ausencia de clamp verificados en el IDB, reachability pre-auth
-  **confirmada dinámicamente** por emulación (PoC `nfc_f09_poc.py`) **y sobre silicio** (Proxmark:
-  SELECT→`9000` sin auth). Recuperación de clave reservada a divulgación coordinada.
+- **Confianza:** alta según el análisis y la emulación publicados en el mecanismo OOB y su
+  acceso pre-auth bajo el arnés. El resultado físico descrito se limita al primer SELECT.
+  La extracción de una clave aprovisionada en hardware no está validada por la evidencia publicada.
 
 ### F-10 · Escritura fuera de límites en el parser APDU NFC (UPDATE BINARY)
 - **Severidad:** Media (corrupción / DoS por NFC, sin autenticar).
@@ -381,13 +393,14 @@ uno. Tabla de equivalencia:
 
 ## Divulgación
 
-Estos hallazgos afectan a un **producto comercial desplegado** (Hanshow). La vía responsable es
-**divulgación coordinada**: contactar primero con el fabricante (canal de seguridad / PSIRT) y/o un
-CERT de coordinación, conceder un plazo razonable de corrección antes de publicar, y **no difundir
-material directamente accionable** (claves, imagen modificada funcional) mientras el fallo siga
-explotable en campo. En este caso concreto, la unidad analizada está sin provisionar, por lo que **no
-contiene claves reales**; aun así, el esquema y el PoC se reservan para el canal privado. Verifica el
-marco legal aplicable a la ingeniería inversa y a las pruebas en tu jurisdicción. Este documento es
-un borrador técnico interno, no una publicación.
+Este informe está publicado en el repositorio. Los archivos de `disclosure/` son borradores
+históricos de notificación y de demostración, no prueba de envío ni de acuerdo de embargo.
+No consta en los materiales revisados un acuse del fabricante, validación independiente o CVE.
+Las propuestas de ensayos futuros no deben citarse como resultados ya obtenidos.
 
-
+Cualquier contacto debe verificar antes el canal vigente y describir de forma fiel qué material
+ya es público. No se ha enviado ninguna comunicación durante esta revisión. No se incluyen aquí
+los volcados de firmware ni una clave de despliegue identificada como tal, pero sí existen scripts
+SDR con generación de IQ, captura y transmisión opcional: no se afirma que todo el repositorio
+sea no accionable. Los PDF de `disclosure/` se conservan como versiones históricas sin sincronizar
+con estas aclaraciones. No deben enviarse como si reflejasen el estado actual.
