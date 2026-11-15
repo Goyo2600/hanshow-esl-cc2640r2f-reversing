@@ -1,15 +1,38 @@
 # Reversing de una etiqueta electrónica de estantería (ESL) — TI CC2640R2F
 
-Ingeniería inversa, **bottom-up e iterativa**, del firmware de una etiqueta electrónica de estantería
-(ESL) de Hanshow basada en el SoC **Texas Instruments CC2640R2F** (ARM Cortex-M3, Thumb-2): arranque y
-gestor BIM, RTOS, bucle de eventos, protocolo RF propietario dual-PHY, pipeline de pantalla e-paper,
-frontend NFC, y la cadena de **actualización de imagen/OTA**. Incluye el análisis completo, once
-hallazgos de seguridad, PoCs educativas y correlación con el hardware físico (foto del PCB).
+<p align="center">
+  <img src="https://img.shields.io/badge/target-TI%20CC2640R2F-E10600" alt="target">
+  <img src="https://img.shields.io/badge/arch-ARM%20Cortex--M3%20·%20Thumb--2-1f6feb" alt="arch">
+  <img src="https://img.shields.io/badge/security%20findings-11-d0021b" alt="findings">
+  <img src="https://img.shields.io/badge/PoCs-8-2ea043" alt="pocs">
+  <img src="https://img.shields.io/badge/tooling-IDA%20Pro%20·%20Hex--Rays-8957e5" alt="ida">
+  <img src="https://img.shields.io/badge/license-MIT-3fb950" alt="license">
+</p>
 
-> **TL;DR (EN):** Full bottom-up reverse engineering of a Hanshow ESL firmware (TI CC2640R2F): boot/BIM,
-> TI-RTOS app, proprietary dual-PHY RF protocol, e-paper pipeline, NFC frontend, and the image/OTA
-> update chain. Includes the analysis, 11 security findings, educational PoCs, and PCB correlation.
-> **Firmware and IDB are NOT included** (proprietary). Research/educational use only.
+> ## 🏷️ TL;DR
+> **A full bottom-up teardown of a retail Electronic Shelf Label — from raw flash bytes to a pre-auth key leak that chains into over-the-air price spoofing.**
+>
+> One unprovisioned lab tag. No vendor docs. Pure static + emulated reverse engineering.
+
+### ✨ Highlights
+
+- 🔬 **~520 functions** (app + bootloader/BIM) named & typed in **IDA Pro / Hex-Rays**, bottom-up.
+- 📡 **Proprietary dual-PHY RF** (2-FSK GenFSK + BLE5) reversed **to the byte** — framing, AES-ECB session block, node-salted CRC.
+- 🖼️ **E-paper image + OTA pipeline**: AES-128 encrypted **but cryptographically unsigned** → attacker-controlled content is accepted.
+- 🔑 **Pre-auth NFC out-of-bounds read leaks the transport key** (F-09) → chains straight into **display / price spoofing** (F-11).
+- 🧪 **8 educational PoCs** — Unicorn emulation + HackRF IQ synth/analysis. No live attack; default `0xFF` keys; TX off by default.
+- 🔩 **Cross-checked against the physical PCB** (chip IDs, debug header, LED & UART pinout).
+- 🛡️ **11 security findings** (F-01…F-11) with a coordinated-disclosure PSIRT draft.
+
+> ⚠️ **Firmware, IDA database and TI SDK symbols are NOT included** (proprietary). Research / educational use only.
+
+---
+
+**Resumen (ES).** Ingeniería inversa, **bottom-up e iterativa**, del firmware de una etiqueta electrónica
+de estantería (ESL) de Hanshow basada en el SoC **Texas Instruments CC2640R2F** (ARM Cortex-M3, Thumb-2):
+arranque y gestor BIM, RTOS, bucle de eventos, protocolo RF propietario dual-PHY, pipeline de pantalla
+e-paper, frontend NFC, y la cadena de **actualización de imagen/OTA**. Incluye el análisis completo,
+once hallazgos de seguridad, PoCs educativas y correlación con el hardware físico (foto del PCB).
 
 ---
 
