@@ -10,19 +10,19 @@
 </p>
 
 > ## 🏷️ TL;DR
-> **A full bottom-up teardown of a retail Electronic Shelf Label — from raw flash bytes to a pre-auth key leak that chains into over-the-air price spoofing.**
+> **Bottom-up reverse engineering of a retail Electronic Shelf Label: firmware architecture, security findings and an emulated NFC-to-display threat chain.**
 >
-> One unprovisioned lab tag. No vendor docs. Pure static + emulated reverse engineering.
+> One unprovisioned lab tag. AI-assisted static analysis and partial firmware emulation, with PCB correlation and a reported hardware NFC SELECT check. No demonstrated end-to-end RF attack or provisioned-key extraction in the published evidence.
 
 ### ✨ Highlights
 
-- 🔬 **~520 functions** (app + bootloader/BIM) named & typed in **IDA Pro / Hex-Rays**, bottom-up.
-- 📡 **Proprietary dual-PHY RF** (2-FSK GenFSK + BLE5) reversed **to the byte** — framing, AES-ECB session block, node-salted CRC.
-- 🖼️ **E-paper image + OTA pipeline**: AES-128 encrypted **but cryptographically unsigned** → attacker-controlled content is accepted.
-- 🔑 **Pre-auth NFC out-of-bounds read leaks the transport key** (F-09) → chains straight into **display / price spoofing** (F-11).
-- 🧪 **8 educational PoCs** — Unicorn emulation + HackRF IQ synth/analysis. No live attack; default `0xFF` keys; TX off by default.
+- 🔬 **Bottom-up function analysis** (app + bootloader/BIM) in **IDA Pro / Hex-Rays**, documented in the reversing log. The complete IDB is not distributed, so the function total is not independently reproducible from this repository.
+- 📡 **Proprietary dual-PHY RF** (2-FSK GenFSK + BLE5 PHY, not a BLE stack): application framing, AES-ECB session block and node-salted CRC documented; physical-layer parameters remain to be verified against a real capture.
+- 🖼️ **E-paper image + OTA pipeline**: the analyzed paths lack a signature/MAC. Acceptance logic is exercised in emulation; AES and hardware interactions are modeled or stubbed.
+- 🔑 **Pre-auth NFC out-of-bounds read** (F-09): synthetic-key disclosure in emulation, with a conditional chain to **display / price spoofing** (F-11). Provisioned hardware extraction and the complete over-the-air chain are not demonstrated here.
+- 🧪 **8 educational PoCs** — Partial Unicorn emulation + Python rendering and HackRF IQ models. No live attack; default `0xFF` keys; TX off by default.
 - 🔩 **Cross-checked against the physical PCB** (chip IDs, debug header, LED & UART pinout).
-- 🛡️ **11 security findings** (F-01…F-11) with a coordinated-disclosure PSIRT draft.
+- 🛡️ **11 research findings** (F-01…F-11), including informational F-06, plus a PSIRT notification draft. These are not 11 vendor-confirmed vulnerabilities.
 
 > ⚠️ **Firmware, IDA database and TI SDK symbols are NOT included** (proprietary). Research / educational use only.
 
@@ -32,7 +32,17 @@
 de estantería (ESL) de Hanshow basada en el SoC **Texas Instruments CC2640R2F** (ARM Cortex-M3, Thumb-2):
 arranque y gestor BIM, RTOS, bucle de eventos, protocolo RF propietario dual-PHY, pipeline de pantalla
 e-paper, frontend NFC, y la cadena de **actualización de imagen/OTA**. Incluye el análisis completo,
-once hallazgos de seguridad, PoCs educativas y correlación con el hardware físico (foto del PCB).
+once hallazgos (incluido uno informativo), PoCs educativas y correlación con el hardware físico (foto del PCB).
+
+## Estado de la evidencia
+
+El análisis corresponde a **una unidad sin aprovisionar**. Se separan el análisis estático, la
+emulación de funciones concretas con periféricos sustituidos y las pruebas físicas descritas.
+La comprobación NFC física documentada se limita a activación y primer `SELECT` sin autenticación;
+**no demuestra la extracción de una clave de una unidad aprovisionada ni la cadena RF completa**.
+El alcance entre etiquetas depende de si comparten clave y configuración, dato no confirmado.
+El repositorio incluye borradores de comunicación, **no constancia de envío, acuse del fabricante,
+validación independiente ni CVE**. Véase la [revisión de consistencia](docs/consistency-review.md).
 
 ---
 
@@ -47,9 +57,12 @@ once hallazgos de seguridad, PoCs educativas y correlación con el hardware fís
 - **Divulgación coordinada.** Los hallazgos afectan a un producto real. Se acompañan de un borrador de
   notificación al fabricante (`disclosure/`). No uses esto contra dispositivos que no te pertenezcan ni
   contra infraestructura ajena; respeta la legislación de tu jurisdicción sobre ingeniería inversa.
-- **Sin material directamente accionable.** No se publican claves, imágenes modificadas funcionales ni
-  generadores de tramas RF transmitibles. Las PoCs corren en **emulación** sobre un dump **no
-  provisionado** (claves por defecto / imaginarias) y **no** se comunican con hardware real.
+- **Alcance real de los scripts.** No se incluyen los volcados ni una clave de despliegue
+  identificada como tal. Hay emulación parcial, modelos Python y herramientas SDR: el script TX
+  genera IQ y contiene una vía opcional de emisión, desactivada por defecto; el RX permite captura.
+  Por tanto, **no es correcto describir todo el material como incapaz de interactuar con hardware**.
+  Tener TX desactivado no demuestra inocuidad, compatibilidad ni cumplimiento radioeléctrico.
+  Los parámetros PHY pendientes y la ausencia de validación RF real limitan sus conclusiones.
 - Trabajo realizado sobre una **única unidad de laboratorio sin aprovisionar**. Sin garantías; úsalo
   bajo tu responsabilidad.
 
@@ -83,7 +96,9 @@ ruta de flash externa muerta (F-06, informativo), AES-ECB sin MAC (F-07), canal 
 auth ECB débil (F-08), **lectura OOB en el parser NFC que filtra la clave de transporte sin
 autenticar** (F-09 ⭑), escritura OOB en el mismo parser (F-10), y **suplantación de
 contenido/precio de pantalla por RF** (F-11 ⭑). La cadena **F-09 → clave → F-11** permite falsificar
-precios a escala. Detalle y modelo de amenaza en [`docs/security-findings.md`](docs/security-findings.md).
+precios **como impacto potencial**, condicionado a la extracción efectiva de la clave, a la
+compatibilidad RF y al ámbito real de claves compartidas. No se ha acreditado ese alcance en campo.
+Detalle y modelo de amenaza en [`docs/security-findings.md`](docs/security-findings.md).
 
 ## Estructura del repositorio
 
@@ -117,19 +132,23 @@ workflow/
 
 ## PoCs — cómo ejecutarlas
 
-Las PoCs ejecutan el **código real** del firmware en **emulación (Unicorn)**. Necesitan que **aportes
-tu propio** volcado (`flash_original.bin` @0x0, `rom_original.bin` @0x10000000,
-`ram_original.bin` @0x20000000) en el directorio de trabajo.
+Los scripts basados en Unicorn ejecutan **funciones seleccionadas** del firmware con sustituciones
+de hardware/RTOS; no emulan el dispositivo completo. El render de imagen y los scripts HackRF TX/RX son modelos Python y
+no ejecutan firmware. Los primeros requieren **tus propios** volcados autorizados
+(`flash_original.bin` @0x0, `rom_original.bin` @0x10000000, `ram_original.bin` @0x20000000).
+Los scripts usan el **directorio de trabajo actual** para leerlos: ejecuta desde la raíz del
+repositorio con los volcados en esa raíz. No subas volcados ni secretos a GitHub.
 
 ```bash
 python3 -m venv .venv
 ./.venv/bin/pip install unicorn pycryptodome Pillow numpy
-cd pocs && ../.venv/bin/python rf_to_epd_poc.py
+./.venv/bin/python pocs/rf_to_epd_poc.py
 ```
 
 Las dos PoCs de RF con HackRF (`rf_hackrf_tx/rx_poc.py`) son de **síntesis/análisis** de IQ; la de TX
-**no transmite** por defecto y usa la clave por defecto `0xFF` (solo "hablaría" con una unidad de
-laboratorio sin aprovisionar). Ver [`pocs/POCS-README.md`](pocs/POCS-README.md).
+**no transmite** por defecto y usa `0xFF` como clave predeterminada, pero acepta una clave
+configurable: **no está técnicamente restringida a ese valor ni garantiza funcionar con una etiqueta**.
+No se ha validado su interoperabilidad por radio. Ver [`pocs/POCS-README.md`](pocs/POCS-README.md).
 
 ## Metodología
 
@@ -140,9 +159,12 @@ confianza) está en [`docs/CLAUDE.md`](docs/CLAUDE.md) y [`workflow/`](workflow)
 
 ## Divulgación
 
-Hanshow publica una política de divulgación (`security@hanshow.com`). El material de este repositorio
-se preparó para una divulgación coordinada y **omite** deliberadamente lo directamente accionable. Si
-reutilizas el análisis, mantén esa disciplina.
+Los documentos de `disclosure/` son **borradores no acreditados como enviados**, no una divulgación
+coordinada completada. Sus propuestas de demostración no son pruebas ya realizadas. Las referencias
+al canal del fabricante deben verificarse antes de cualquier contacto. No se ha contactado con
+terceros durante esta revisión. Los PDF se conservan como versiones históricas: no incorporan
+las aclaraciones posteriores de los Markdown. No uses afirmaciones de confidencialidad o de
+"no publicación" de esos borradores para describir el estado actual de este repositorio público.
 
 ## Licencia
 
