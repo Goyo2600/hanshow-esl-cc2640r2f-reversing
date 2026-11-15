@@ -100,16 +100,25 @@ validación independiente ni CVE**. Véase la [revisión de consistencia](docs/c
 
 ## Resumen de hallazgos
 
-El firmware **no verifica autenticidad criptográfica**: la integridad es solo CRC16 (BIM) y MD5
-sin clave (app); el AES-128 va en **modo ECB sin MAC** y solo cifra el transporte, así que toda
-la seguridad del canal cuelga del secreto de una **clave simétrica de transporte** provisionada
-por radio. Once hallazgos (F-01…F-11, incluido F-06 informativo): desde la **ausencia de firma**
-en la OTA (F-01) y el **AES-ECB sin MAC** (F-07) hasta la **lectura OOB pre-auth en el parser NFC
-que filtra la clave de transporte** (F-09 ⭑), la escritura OOB en el mismo parser (F-10) y la
-**suplantación de contenido/precio de pantalla por RF** (F-11 ⭑). La cadena **F-09 → clave →
-F-11** permite falsificar precios **como impacto potencial**, condicionado a la extracción
-efectiva de la clave, a la compatibilidad RF y al ámbito real de claves compartidas. No se ha
-acreditado ese alcance en campo. Detalle y modelo de amenaza en
+El firmware **no verifica autenticidad criptográfica**:
+
+- La integridad es solo CRC16 (BIM) y MD5 sin clave (app).
+- El AES-128 va en **modo ECB sin MAC** y solo cifra el transporte: toda la seguridad del canal
+  cuelga del secreto de una **clave simétrica de transporte** provisionada por radio.
+
+Once hallazgos (F-01…F-11, incluido F-06 informativo), entre ellos:
+
+- **F-01**: ausencia de firma en la OTA.
+- **F-07**: AES-ECB sin MAC.
+- **F-09** ⭑: lectura OOB pre-auth en el parser NFC que filtra la clave de transporte.
+- **F-10**: escritura OOB en el mismo parser.
+- **F-11** ⭑: suplantación de contenido/precio de pantalla por RF.
+
+La cadena **F-09 → clave → F-11** permite falsificar precios **como impacto potencial**,
+condicionado a la extracción efectiva de la clave, a la compatibilidad RF y al ámbito real de
+claves compartidas. No se ha acreditado ese alcance en campo.
+
+Detalle y modelo de amenaza en
 [`docs/security-findings.md`](docs/security-findings.md).
 
 ## 🧪 PoCs — inicio rápido
