@@ -1,16 +1,20 @@
 # PoCs educativas — firmware ESL Hanshow (CC2640R2F)
 
-Conjunto de pruebas de concepto **educativas** que ejecutan el **código real** del
-firmware en **emulación (Unicorn)** sobre el dump **NO provisionado**, con **claves AES
-imaginarias**. Acompañan al reversing (`firmware-architecture.md`, `security-findings.md`)
-y demuestran dinámicamente los hallazgos.
+Ocho scripts educativos de distinto alcance. Los basados en **Unicorn** ejecutan funciones
+seleccionadas del firmware de una unidad **sin aprovisionar**, con periféricos/RTOS sustituidos
+y claves sintéticas o por defecto. **Cinco** scripts importan Unicorn; el render
+`epd_hola_mundo_poc.py` y los dos scripts **HackRF TX/RX son modelos Python**, no emulación
+del firmware. Acompañan a [arquitectura](../docs/firmware-architecture.md) y
+[hallazgos](../docs/security-findings.md).
 
-> **Alcance y límites (común a todas).** Nada aquí es desplegable contra hardware real:
-> se ejecuta en emulación, sobre un dump sin aprovisionar (claves reales = `0xFF`), con
-> claves **imaginarias**, y **sin** framing/temporización/transmisión RF reales. Sirven
-> para entender y verificar el firmware, no para atacar equipos. El volcado de la clave
-> real, la imagen modificada funcional y la entrega sobre silicio se reservan a
-> **divulgación coordinada** con el fabricante (ver `psirt-demo-guion.md`).
+> **Alcance y límites.** La emulación parcial no prueba interoperabilidad con hardware ni
+> explotación en campo. TX genera IQ y tiene una opción de emisión con confirmación,
+> desactivada por defecto; RX puede capturar con hardware. No es correcto afirmar que
+> todos los scripts carecen de transmisión o interacción física. TX usa `0xFF` por defecto,
+> pero admite una clave configurable y conserva parámetros PHY pendientes de verificar.
+> La cadena completa NFC → clave de una unidad aprovisionada → RF → pantalla no está
+> demostrada por la evidencia publicada. El [guion PSIRT](../disclosure/psirt-demo-guion.md)
+> es una propuesta, no constancia de ejecución ni de contacto con el fabricante.
 
 ## Entorno
 
@@ -20,13 +24,15 @@ python3 -m venv .venv
 ./.venv/bin/pip install unicorn pycryptodome Pillow numpy
 
 # ejecutar cualquiera
-./.venv/bin/python <script>.py
-#   o:  source .venv/bin/activate   &&   python <script>.py
+./.venv/bin/python pocs/<script>.py
+# Mantener la raíz del repositorio como directorio de trabajo.
 ```
 
-> Nota: NO uses el `python` del sistema directamente (`python <script>.py`) —
-> faltarán las dependencias (`ModuleNotFoundError: No module named 'Crypto'`).
-> Usa el intérprete del venv.
+> Usa el intérprete del entorno donde instalaste las dependencias; un Python sin ellas
+> puede producir `ModuleNotFoundError`. Los scripts leen los volcados desde el directorio
+> de trabajo actual (`BASE = ""`), no desde la ubicación del propio script. Las salidas se
+> escriben también en el directorio actual, salvo las opciones particulares de TX/RX.
+> El render usa además una ruta de fuente DejaVu del sistema: esa ruta puede faltar en otros equipos.
 
 Imágenes que cargan los PoC (en la raíz del proyecto):
 `flash_original.bin` (@0x0), `rom_original.bin` (@0x10000000), `ram_original.bin` (@0x20000000).
@@ -37,7 +43,7 @@ Imágenes que cargan los PoC (en la raíz del proyecto):
 |--------|---------------|----------|--------------------------|
 | `nfc_f09_poc.py` | Lectura OOB en el parser APDU NFC → fuga de la clave de transporte **sin autenticar** | F-09 / V-8 | `nfc_t4t_session_loop` (0x18C4), sitio TX 0x1D34 |
 | `ota_f01_poc.py` | La OTA de **firmware** no verifica firma: acepta imágenes con solo clave+MD5 | F-01 / V-1 | `app_ota_image_verify_and_reset` (0x4948), MD5 |
-| `epd_hola_mundo_poc.py` | Render "Hola mundo" al formato nativo del panel; valida formato con slots reales | pipeline §12 | `crc16_ccitt` (0xCA4C) |
+| `epd_hola_mundo_poc.py` | Render Python al formato del panel y lectura de slots del dump | pipeline §12 | Ninguno: CRC implementado en Python, sin Unicorn |
 | `epd_delivery_poc.py` | Proceso de **entrega de imagen** a la EPD (transporte→aceptación→slot→píxeles) | §12.6 / display | `crc16_ccitt`, `epd_image_load_xor_verify_crc` (0x47FC) |
 | `rf_commands_poc.py` | Espacio de **comandos RF** (beacon/sesión/OTA) con rutas verificadas + gate de clave | §12.6 / protocolo | `app_bcn/cmd/image_blk_type_to_handler_idx`, `crc16_ccitt` |
 | `rf_to_epd_poc.py` | Camino **RF → actualización de imagen EPD** por la máquina de estados real (recepción → evento 0x40 → píxeles) | §12.6 end-to-end | `app_proto_state_machine`, `app_cmd_type_to_handler_idx`, `crc16_ccitt`, `epd_image_load_xor_verify_crc` |
@@ -48,8 +54,8 @@ Imágenes que cargan los PoC (en la raíz del proyecto):
 Desde una sesión NFC **fría** (sin auth), inyecta `SELECT → SELECT → READ BINARY` con
 offset fuera de rango; el código real calcula `ptr=0x20004014` (clave de transporte) y la
 transmite por NFC, con el flag de auth en 0 y sin ejecutar el challenge AES. Control
-negativo con offset válido. *(Confirmado también sobre silicio por alcanzabilidad pre-auth;
-ver F-09.)*
+negativo con offset válido. *(La prueba física descrita en F-09 solo acredita activación y primer SELECT
+sin autenticación, no la lectura OOB ni la extracción de clave en hardware.)*
 
 ### `ota_f01_poc.py`
 Construye una imagen OTA de firmware (clave imaginaria para el transporte, MD5 de
@@ -73,7 +79,8 @@ Referencia **dinámica** del protocolo: ejecuta los clasificadores reales para m
 `pkt[0]&0xE0` → handler en **beacon** (6 B, en claro), **sesión** (26 B, AES salvo
 `0x60/0x80/0xE0`) y **bloque OTA** (estado 20). Incluye plantillas de trama anotadas y la
 sección **E (gate de clave)**: con AES(clave correcta/incorrecta) + `crc16_ccitt` real,
-demuestra que solo la clave correcta produce tramas cuyo CRC cuadra. La imagen EPD entra
+compara una clave correcta y otra incorrecta en ese caso de prueba. Un CRC16 no es una prueba
+criptográfica de autenticidad y puede presentar colisiones; el ensayo no demuestra exclusividad de clave. La imagen EPD entra
 por **clase 0x40 → handler 11**; el firmware OTA por **clase 0x20**.
 
 ### `rf_to_epd_poc.py`
@@ -93,43 +100,38 @@ buffer se reparte en 202 chunks de 20 B y se reensambla idéntico. Sigue siendo 
 emulación**: no modula ni transmite nada.
 
 ### `rf_hackrf_tx_poc.py`
-Pasa del "qué acepta el firmware" al "cómo se pone en el aire". Encadena **capa de aplicación**
-(beacon 6B en claro / sesión 26B con CRC16-XMODEM + AES-128-ECB) → **capa física** (preámbulo +
-sync word + whitening PN9 + CRC del radio) → **modulación 2-FSK** (desv. 186 kHz, 100/500 kbaud) →
-**IQ int8** (`.c8`) listo para `hackrf_transfer` a `2400+canal/2` MHz. Por defecto **no transmite**:
-escribe el fichero IQ e imprime el comando; solo emite con `--transmit` y tras confirmación.
+Modelo Python de síntesis IQ. Genera un fichero y contiene una opción de emisión con
+confirmación, desactivada por defecto. La clave predeterminada no impide suministrar otra.
+No se ha demostrado interoperabilidad RF con una etiqueta en los materiales publicados.
 
-> **A diferencia de los demás PoC, este sí produce una trama transmitible** — por eso está acotado
-> con cuidado: (1) **laboratorio / tu propia etiqueta**, en el marco de divulgación coordinada; (2)
-> usa la **clave por defecto `0xFF…` (sin aprovisionar)**, así que solo "habla" con una unidad de
-> laboratorio de esa misma clave, **no** con unidades de campo aprovisionadas (su clave real no está
-> aquí ni se maneja); (3) **emitir en 2.4 GHz es responsabilidad legal del usuario** y puede
-> interferir. Honestidad técnica: los parámetros de **aplicación** están confirmados del firmware,
-> pero 4 parámetros de **capa física** (longitud de preámbulo, **valor** de la sync word, whitening
-> on/off, CRC del radio) el firmware los arma en RAM y **no** son recuperables del dump estático: el
-> script lleva valores GenFSK típicos del CC26xx y una **sync word placeholder**, a confirmar con una
-> **captura SDR del intercambio real** antes de esperar un ACK de la etiqueta. Está todo marcado en la
-> cabecera del script (sección `PHY_PARAMS`).
+**Límite adicional de fidelidad:** no solo faltan parámetros PHY: la construcción de la
+sesión del TX está simplificada respecto al layout, cifrado y CRC de sesión documentados
+en la arquitectura y en los extractos del IDB. Su propio código califica partes de
+"didácticas". Por tanto no es una implementación byte a byte del protocolo real, y ajustar
+los parámetros PHY no basta para validarla. Esta revisión no modifica ni completa el generador.
+Los avisos de laboratorio no constituyen una restricción técnica ni una garantía legal.
 
 ### `rf_hackrf_rx_poc.py`
-El **cierre del ciclo** del `rf_hackrf_tx_poc.py`: lo que el TX no puede sacar del dump estático
-(preámbulo, **valor** de la sync word, whitening PN9 on/off, CRC HW del radio) este RX lo **recupera
-de una captura real**. Tres subcomandos:
+Analizador Python con búsqueda de candidatos PHY bajo las hipótesis de su modelo. No se
+aporta una captura real que demuestre recuperación correcta de parámetros de una etiqueta.
+Sus resultados necesitan corroboración independiente; no garantizan compatibilidad del TX.
+Tres subcomandos:
 
 - `capture` — lanza `hackrf_transfer -r` en el canal/baud indicados (escucha **pasiva** de tu propio
   enlace de laboratorio); graba un `.c8`.
 - `analyze` — carga el `.c8`, recorta la ráfaga, **discrimina FM**, barre la fase de símbolo y,
   desde el preámbulo, prueba `{offset, sync 16/32b, MSB/LSB, whitening on/off, init CRC}`;
-  declara los parámetros cuando el **CRC16-XMODEM cuadra** (validador fuerte → sin falsos positivos
-  de alineación). Imprime el bloque `PHY_PARAMS` listo para pegar en el TX. Con `-v`/`--verbose`
+  declara los parámetros cuando el **CRC16-XMODEM cuadra** (criterio de selección susceptible de colisiones y
+  falsos positivos; necesita corroboración con capturas independientes). Imprime el bloque `PHY_PARAMS` listo para pegar en el TX. Con `-v`/`--verbose`
   vuelca además el **bitstream crudo** demodulado y la segmentación preámbulo/sync/payload (en el aire
   y de-whitened, con el corte cuerpo↔CRC).
 - `selftest` — valida el demodulador **sin hardware**: el TX PoC sintetiza una trama de parámetros
   conocidos, pasa por un canal ideal (ruido suave) y este RX la recupera. Comprueba que recupera la
   sync word exacta. *(Verificado: recupera preámbulo 4 B, sync `0x930B51DE`, whitening y CRC init.)*
 
-> **Honestidad técnica.** El `selftest` demuestra que la **cadena de demodulación e inferencia es
-> correcta**, pero sobre IQ *sintético del propio TX*: confirma la mecánica, no los valores reales.
+> **Honestidad técnica.** El `selftest` comprueba un caso de ida y vuelta de la cadena
+> sobre IQ *sintético del propio TX*. No demuestra corrección general, ausencia de errores
+> compartidos entre TX/RX ni los valores reales del enlace.
 > Los valores verdaderos de los 4 parámetros `[VERIFICAR]` solo salen de `analyze` sobre una **captura
 > real de tu etiqueta**. Aquí no hay placa HackRF conectada, así que la captura la ejecutas tú.
 > RX es pasivo; no extrae ni descifra claves (el cuerpo de sesión sigue siendo AES-ECB) — solo
@@ -141,11 +143,13 @@ El AES de sesión (`app_aes_block16_session_by_keysel`) y el de la OTA usan el p
 **CRYPTO** del CC2640 (`0x40024000`), que Unicorn no emula. Por eso en todos los PoC el
 AES se **modela en Python** (AES-128-ECB, el modo que usa el firmware) con clave imaginaria,
 mientras que la lógica de **aceptación/integridad** (MD5, CRC16, parser APDU, clasificadores)
-sí se ejecuta del binario real. Esta separación está anotada en cada script.
+se ejecuta del binario en los scripts que realmente usan Unicorn. El render de imagen y
+TX/RX implementan sus propias rutinas Python, no esas funciones del firmware.
 
 ## Clave transversal
 
-En todas las vías el único cerrojo criptográfico es la **clave simétrica de transporte**;
-**no hay firma/autenticidad** en ningún punto (OTA ni display). En el dump **no
-provisionado** esa clave vale `0xFF` (valor por defecto conocido). El riesgo real aparece en
-unidades **provisionadas**, donde F-09 permite extraer esa clave por NFC sin autenticar.
+En las rutas OTA/display analizadas no se identificó firma ni MAC adicional a la
+**clave simétrica de transporte**. No debe confundirse con la clave NFC separada (F-08).
+El análisis describe `0xFF` en la unidad sin aprovisionar; el PoC NFC planta una clave sintética.
+La extracción de una clave de una unidad **aprovisionada** por F-09 es una hipótesis de impacto
+que exige validación física independiente; el SELECT físico descrito no la prueba.
