@@ -1,5 +1,13 @@
 # Anexo — Guion de demostración controlada (divulgación coordinada)
 
+> **Nota de estado (revisión de consistencia, 2026-11-15):** documento de trabajo histórico,
+> no acreditado como enviado ni ejecutado. El repositorio ya es público: las referencias
+> a "antes de publicar", confidencialidad o ausencia de generadores RF describen el borrador,
+> no el estado actual. Los scripts actuales incluyen IQ y emisión opcional; la prueba física
+> NFC descrita solo cubre activación/primer SELECT, no extracción de clave aprovisionada.
+> Ver [revisión de consistencia](../docs/consistency-review.md). El PDF homónimo conserva
+> la versión anterior y no incorpora esta nota. No usarlo como comunicación lista para enviar.
+
 **Destinatario:** equipo de seguridad / PSIRT del fabricante (Hanshow).
 **Objeto:** reproducir, en entorno controlado y en presencia del fabricante, la cadena
 **NFC → clave de transporte → impacto por RF**, en sus **dos ramas**:
