@@ -143,7 +143,9 @@ de config. **Aviso de lectura del disasm:** `LSRS #n` + `BCC` comprueba el bit *
     parche `rf_patch_cpe_bt5`).
   - En ambos, RFC_GPO0/1 → DIO28/29 (probable control PA/LNA).
 - **Frecuencia/potencia** (`rf_set_phy_mode_freq_txpower`): `CMD_FS` con freq = 2400 + canal/2
-  MHz (volcado: 2487 MHz). Potencia desde `g_rf_tx_power_table` (37 entradas dBm→registro).
+  MHz. Potencia desde `g_rf_tx_power_table` (37 entradas dBm→registro). **El heartbeat/uplink de la
+  etiqueta sale en 2401 MHz (canal 2)** — confirmado por captura SDR; el 2487 MHz (canal 174) del
+  volcado es el **canal de datos** gateway→tag que el propio heartbeat anuncia (ver §7.1).
 - **Direccionamiento por sync word:** identidad del nodo en `g_node_radio_ids` (`0x200029E8`);
   la sync word TX/RX se toma de ahí con bswap.
 - **RX** (`rf_rx_adv_wait_pkt`): `CMD_PROP_RX_ADV` (o `PROP_RX` en BLE) con endTime; espera en
@@ -153,6 +155,59 @@ de config. **Aviso de lectura del disasm:** `LSRS #n` + `BCC` comprueba el bit *
   de 26 B con CRC.
 - `RFC_CPE0_IRQHandler` es el `hwiCpe0` estándar; la lógica propia entra solo por el callback,
   que alimenta el Mailbox.
+
+### 7.1 Trama de heartbeat / uplink (decodificada de capturas SDR reales, 2026-11-16)
+
+Parámetros de capa física **medidos del aire** (HackRF, recepción pasiva de un *heartbeat*), que
+confirman la deducción estática: **2401 MHz**, 2-GFSK **100 kbaud**, MSB-first, polaridad normal;
+preámbulo `AA AA AA AA` (4 B); **sync word `0x52567853`** (= `g_node_radio_ids[2:6]`, Hamming 0/32);
+**sin whitening**. La trama on-air tras el sync son **28 B** = 24 B de campos + **CRC software** `[24:26]`
++ **CRC del radio** `[26:28]`. El CRC del radio es **CRC-16/AUG-CCITT** (poly `0x1021`, init `0x1D0F`,
+big-endian) sobre `[0:26]`, **verificado 4/4** en heartbeats de varias etiquetas.
+
+El emisor es `app_rf_adv_burst_or_sync_step` (0x71BC, evento 0x4): cada 4º ciclo manda un **0x84**
+(cfg de pantalla, `epd_rf_send_screen_cfg_pkt_repeat` 0x4404), el resto **0x81**
+(`rf_tx_beacon_pkt26_repeat` 0x3FC8).
+
+**CTRL 0x81 — heartbeat normal** (confirmado en el aire):
+
+| Off | Campo | Fuente |
+|----|-------|--------|
+| `[0]` | CTRL = `0x81` | — |
+| `[1:4]` | Wakeup ID (3 B) | `g_node_radio_ids` |
+| `[4:8]` | ESL ID / RFID (4 B) | `g_node_radio_ids` |
+| `[8] [9] [10]` | Wakeup / Group / Data channel (iguales) | `freq = 2400 + ch/2`; p.ej. `0xAE`=174→2487 MHz |
+| `[11]` | Netmask | — |
+| `[12]` | **ESL Info** (bitfield): b0-2 batería · b5 cifrado-on · b6 `(sel>>4)&1` · b3/b7 flags | `g_battery_level`, `g_aes_key_sel` |
+| `[13:17]` | Display ID (4 B) | — |
+| `[17]` | `0x10` const | config de display |
+| `[18]` | Temperatura | `epd_temperature_byte_low` |
+| `[19]` | versión (`0x19`=25; otro modelo `0x29`) | — |
+| `[20]` | reservado `0x00` | — |
+| `[21]` `[22:24]` | bitfield `0x34` + reservado `00 00` | — |
+| `[24:26]` | CRC16 **sw salado**: `crc16_ccitt(0,[0:24])` + `g_node_radio_ids+14` | — |
+| `[26:28]` | CRC16 **radio** AUG-CCITT (`0x1D0F`) sobre `[0:26]` | — |
+
+**CTRL 0x84 — cfg de pantalla / "table heartbeat"** (derivado del firmware; no capturado esta sesión,
+se emite ~1/4 ciclos y en cierto estado):
+
+| Off | Campo | Fuente |
+|----|-------|--------|
+| `[0]` | CTRL = `0x84` | — |
+| `[1:5]` | Product/Node ID (4 B) | `g_node_radio_ids+11` |
+| `[5:7]` | width (u16) = 122 | `EPD_Screen_config.width` |
+| `[7:9]` | height (u16) = 250 | `EPD_Screen_config.height` |
+| `[9]` | direction | `EPD_Screen_config._direction` |
+| `[10] [11:13]` | `=4` · `=56` const | — |
+| `[13:15]` | num_pages (páginas de 20 B; ×2 si `EPD_type==2`) | tamaño framebuffer |
+| `[15]` | page_size (20 / 40 type2 / 60 si direction==1) | — |
+| `[16] [17:19] [19] [20:22]` | `=1` · y_counter · flag(8/0) · `=800` | `EPD_Screen_config.y_counter` |
+| `[22:24]` | reservado | — |
+| `[24:26]` | CRC16 sw = `crc16_ccitt(0,[0:24])` (**no salado**, a diferencia del 0x81) | — |
+| `[26:28]` | CRC16 radio AUG-CCITT (`0x1D0F`) | — |
+
+Método de captura en [`rf-capture-findings.md`](rf-capture-findings.md); detalle en los comentarios de
+función del IDB (`rf_tx_beacon_pkt26_repeat` 0x3FC8, `epd_rf_send_screen_cfg_pkt_repeat` 0x4404).
 
 ---
 
