@@ -84,18 +84,20 @@ FSK_BAUD_MODE0   = 100_000      # modo 0: 100 kbaud    (CONFIRMADO)
 FSK_BAUD_MODE1   = 500_000      # modo 1: 500 kbaud    (CONFIRMADO)
 
 # ---------------------------------------------------------------------------
-# 2) PARAMETROS DE CAPA FISICA  --  VERIFICAR CON UNA CAPTURA REAL
-#    (valores por defecto tipicos de GenFSK del CC26xx; la sync es PLACEHOLDER)
+# 2) PARAMETROS DE CAPA FISICA  --  CONFIRMADOS POR CAPTURA SDR REAL
+#    Medidos de un heartbeat real (CTRL 0x81) capturado con HackRF el 2026-11-16:
+#    freq 2401 MHz (canal 2), 2-GFSK 100 kbaud. Sync hallada con Hamming 0/32 y
+#    frame descodificado coherente (canales 0xAE=174=canal de datos 2487 MHz).
 # ---------------------------------------------------------------------------
 PHY_PARAMS = {
-    "preamble_byte":  0x55,    # patron de preambulo (0x55 o 0xAA segun polaridad)
-    "preamble_len":   4,       # nº de bytes de preambulo  [VERIFICAR]
-    "sync_word":      0x930B51DE,  # PLACEHOLDER: la real sale de g_node_radio_ids (bswap) [VERIFICAR]
-    "sync_bits":      32,      # longitud de sync en bits (16 o 32)  [VERIFICAR]
-    "whitening":      True,    # PN9 (CC13xx/CC26xx)  [VERIFICAR on/off]
-    "hw_crc":         True,    # CRC HW del radio ademas del CRC16 de aplicacion [VERIFICAR]
-    "hw_crc_init":    0xFFFF,  # init del CRC HW (si aplica) [VERIFICAR]
-    "msb_first":      True,    # orden de bits en el aire (GenFSK suele ser MSB-first)
+    "preamble_byte":  0xAA,    # confirmado: preambulo 0xAA (AAAAAAAA en el aire)
+    "preamble_len":   4,       # confirmado: 4 bytes
+    "sync_word":      0x52567853,  # CONFIRMADO (= g_node_radio_ids[2:6]); 32b MSB-first
+    "sync_bits":      32,      # confirmado: 32 bits
+    "whitening":      False,   # CONFIRMADO: sin whitening (frame legible en claro)
+    "hw_crc":         True,    # CRC del radio: 2 bytes al final, big-endian
+    "hw_crc_init":    0x1D0F,  # CONFIRMADO: CRC-16/AUG-CCITT (poly 0x1021, init 0x1D0F) sobre payload
+    "msb_first":      True,    # confirmado: MSB-first, polaridad normal (sin invert)
 }
 
 # ---------------------------------------------------------------------------

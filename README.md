@@ -37,6 +37,7 @@ pero **sin firma**. Placa `HS_EL5102`.
 | 🧪 [PoCs educativas](pocs/POCS-README.md) | Índice, alcance y entorno de las 8 PoCs: emulación Unicorn parcial, render Python y modelos HackRF TX/RX |
 | 📓 [Diario de reversing](docs/reversing-log.md) | Registro append-only de todo el naming (dirección, antiguo→nuevo, confianza) |
 | 🧩 [Extractos del IDB](docs/idb-excerpts.md) | Muestras de pseudocódigo decompilado de funciones clave |
+| 📡 [Validación RF](docs/rf-capture-findings.md) | Captura SDR **pasiva** (HackRF) que confirma la capa física del *heartbeat*: 2401 MHz, sync `0x52567853`, CRC-16/AUG-CCITT (verificado en 5/5 tramas) |
 | ✅ [Revisión de consistencia](docs/consistency-review.md) | Correspondencia entre documentos, alcance de la evidencia y límites declarados |
 | 📨 [Divulgación](disclosure/) | Borrador de notificación al fabricante y guion de demostración controlada (borradores no acreditados como enviados) |
 | 🔧 [Metodología y flujo](docs/CLAUDE.md) | Memoria operativa del reversing con agentes, con los scripts en [`workflow/`](workflow/) |
@@ -45,7 +46,7 @@ pero **sin firma**. Placa `HS_EL5102`.
 ### ✨ Highlights
 
 - 🔬 **Bottom-up function analysis** (app + bootloader/BIM) in **IDA Pro / Hex-Rays**, documented in the reversing log. The complete IDB is not distributed, so the function total is not independently reproducible from this repository.
-- 📡 **Proprietary dual-PHY RF** (2-FSK GenFSK + BLE5 PHY, not a BLE stack): application framing, AES-ECB session block and node-salted CRC documented; physical-layer parameters remain to be verified against a real capture.
+- 📡 **Proprietary dual-PHY RF** (2-FSK GenFSK + BLE5 PHY, not a BLE stack): application framing, AES-ECB session block and node-salted CRC documented. The physical-layer parameters have now been **confirmed against a real capture** (passive HackRF recording of a tag heartbeat): 2401 MHz, 2-GFSK 100 kbaud, sync `0x52567853` (matches `g_node_radio_ids`), no whitening, CRC-16/AUG-CCITT — see [RF capture](docs/rf-capture-findings.md).
 - 🖼️ **E-paper image + OTA pipeline**: the analyzed paths lack a signature/MAC. Acceptance logic is exercised in emulation; AES and hardware interactions are modeled or stubbed.
 - 🔑 **Pre-auth NFC out-of-bounds read** (F-09): synthetic-key disclosure in emulation, with a conditional chain to **display / price spoofing** (F-11). Provisioned hardware extraction and the complete over-the-air chain are not demonstrated here.
 - 🧪 **8 educational PoCs** — Partial Unicorn emulation + Python rendering and HackRF IQ models. No live attack; default `0xFF` keys; TX off by default.

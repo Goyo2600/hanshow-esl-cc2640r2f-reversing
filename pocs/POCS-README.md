@@ -11,7 +11,9 @@ del firmware. Acompañan a [arquitectura](../docs/firmware-architecture.md) y
 > explotación en campo. TX genera IQ y tiene una opción de emisión con confirmación,
 > desactivada por defecto; RX puede capturar con hardware. No es correcto afirmar que
 > todos los scripts carecen de transmisión o interacción física. TX usa `0xFF` por defecto,
-> pero admite una clave configurable y conserva parámetros PHY pendientes de verificar.
+> pero admite una clave configurable. Los 4 parámetros PHY del TX, antes pendientes, ya están
+> **confirmados por una captura SDR real** (HackRF, recepción pasiva de un *heartbeat*); ver
+> [rf-capture-findings](../docs/rf-capture-findings.md).
 > La cadena completa NFC → clave de una unidad aprovisionada → RF → pantalla no está
 > demostrada por la evidencia publicada. El [guion PSIRT](../disclosure/psirt-demo-guion.md)
 > es una propuesta, no constancia de ejecución ni de contacto con el fabricante.
@@ -47,7 +49,7 @@ Imágenes que cargan los PoC (en la raíz del proyecto):
 | `epd_delivery_poc.py` | Proceso de **entrega de imagen** a la EPD (transporte→aceptación→slot→píxeles) | §12.6 / display | `crc16_ccitt`, `epd_image_load_xor_verify_crc` (0x47FC) |
 | `rf_commands_poc.py` | Espacio de **comandos RF** (beacon/sesión/OTA) con rutas verificadas + gate de clave | §12.6 / protocolo | `app_bcn/cmd/image_blk_type_to_handler_idx`, `crc16_ccitt` |
 | `rf_to_epd_poc.py` | Camino **RF → actualización de imagen EPD** por la máquina de estados real (recepción → evento 0x40 → píxeles) | §12.6 end-to-end | `app_proto_state_machine`, `app_cmd_type_to_handler_idx`, `crc16_ccitt`, `epd_image_load_xor_verify_crc` |
-| `rf_hackrf_tx_poc.py` | **Transmisión RF con HackRF**: construye la trama (beacon 6B claro / sesión 26B AES) y la sintetiza a **2-FSK IQ** para `hackrf_transfer` | §7 / protocolo | parámetros PHY reverseados (2-FSK 186 kHz, 100/500 kbaud, freq=2400+canal/2, CRC16-XMODEM, AES-ECB) modelados en Python |
+| `rf_hackrf_tx_poc.py` | **Transmisión RF con HackRF**: construye la trama (beacon 6B claro / sesión 26B AES) y la sintetiza a **2-FSK IQ** para `hackrf_transfer` | §7 / protocolo | parámetros PHY **confirmados por captura SDR** (2-FSK 100/500 kbaud, freq=2400+canal/2, sync `0x52567853`, CRC-16/AUG-CCITT, AES-ECB); ver [rf-capture-findings](../docs/rf-capture-findings.md) |
 | `rf_hackrf_rx_poc.py` | **Recepción/análisis RF con HackRF**: captura IQ (`hackrf_transfer -r`), demodula 2-FSK y **deduce los 4 parámetros de capa física** marcados `[VERIFICAR]` en el TX (preámbulo, sync word, whitening, CRC HW) | §7 / protocolo | demodulador FM + inferencia por CRC (numpy); valida el round-trip con el TX PoC sin hardware (`selftest`) |
 
 ### `nfc_f09_poc.py`
@@ -132,8 +134,10 @@ Tres subcomandos:
 > **Honestidad técnica.** El `selftest` comprueba un caso de ida y vuelta de la cadena
 > sobre IQ *sintético del propio TX*. No demuestra corrección general, ausencia de errores
 > compartidos entre TX/RX ni los valores reales del enlace.
-> Los valores verdaderos de los 4 parámetros `[VERIFICAR]` solo salen de `analyze` sobre una **captura
-> real de tu etiqueta**. Aquí no hay placa HackRF conectada, así que la captura la ejecutas tú.
+> Los valores reales del enlace se obtuvieron con `analyze` sobre una **captura SDR real** de un
+> *heartbeat* (HackRF One, recepción pasiva en 2401 MHz): los 4 parámetros quedaron **confirmados**
+> (preámbulo `0xAA`, sync `0x52567853`, sin whitening, CRC-16/AUG-CCITT init `0x1D0F`) — ver
+> [rf-capture-findings](../docs/rf-capture-findings.md).
 > RX es pasivo; no extrae ni descifra claves (el cuerpo de sesión sigue siendo AES-ECB) — solo
 > reconstruye la **estructura de capa física** que faltaba para documentar el protocolo.
 
