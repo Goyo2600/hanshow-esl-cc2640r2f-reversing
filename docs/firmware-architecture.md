@@ -872,6 +872,8 @@ son puntos de test dorados junto al MCU.
 
 ### 14.2 Pinout físico del VQFN-48 (paquete RGZ) ↔ periféricos
 
+![Pinout del CC2640R2F (VQFN-48 RGZ): pin físico ↔ DIO ↔ función, coloreado por periférico](cc2640r2f-pinout.svg)
+
 Cruce del **pin físico** del encapsulado (de la tabla *Signal Descriptions – RGZ Package* del
 [datasheet del CC2640R2F, SWRS204C](https://www.ti.com/lit/ds/symlink/cc2640r2f.pdf)) con la **función
 DIO** deducida del firmware (§14) y los **componentes** del PCB (§14.1). Confianza: DIO→función =

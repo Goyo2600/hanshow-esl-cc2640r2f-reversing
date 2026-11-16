@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="1120" viewBox="0 0 1360 1120" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="1360" height="1120" fill="#ffffff"/>
+<text x="680" y="46" text-anchor="middle" font-size="30" font-weight="bold" fill="#111827">CC2640R2F — Pinout VQFN-48 (RGZ)</text>
+<text x="680" y="72" text-anchor="middle" font-size="15" fill="#6b7280">Pin físico ↔ DIO (firmware) ↔ función en la placa Hanshow ESL · señales del datasheet SWRS204C</text>
+<rect x="465" y="305" width="430" height="430" rx="14" fill="#f3f4f6" stroke="#374151" stroke-width="2.5"/>
+<circle cx="487" cy="713" r="7" fill="#374151"/>
+<text x="680" y="510" text-anchor="middle" font-size="26" font-weight="bold" fill="#111827">CC2640R2F</text>
+<text x="680" y="536" text-anchor="middle" font-size="15" fill="#4b5563">VQFN-48 · 7×7 mm · ARM Cortex-M3</text>
+<text x="680" y="560" text-anchor="middle" font-size="13" fill="#9ca3af">pin 1 ▸ esquina inf-izq · numeración CCW</text>
+<rect x="473.9" y="735.0" width="18" height="18" fill="#a855f7" stroke="#374151" stroke-width="0.8"/>
+<text x="482.9" y="748.0" text-anchor="middle" font-size="9" fill="#ffffff">1</text>
+<text transform="translate(482.9,761.0) rotate(90)" text-anchor="start" font-size="12" fill="#1f2937">1  RF_P  ·  RF → antena</text>
+<rect x="509.8" y="735.0" width="18" height="18" fill="#a855f7" stroke="#374151" stroke-width="0.8"/>
+<text x="518.8" y="748.0" text-anchor="middle" font-size="9" fill="#ffffff">2</text>
+<text transform="translate(518.8,761.0) rotate(90)" text-anchor="start" font-size="12" fill="#1f2937">2  RF_N  ·  RF → antena</text>
+<rect x="545.6" y="735.0" width="18" height="18" fill="#14b8a6" stroke="#374151" stroke-width="0.8"/>
+<text x="554.6" y="748.0" text-anchor="middle" font-size="9" fill="#ffffff">3</text>
+<text transform="translate(554.6,761.0) rotate(90)" text-anchor="start" font-size="12" fill="#1f2937">3  X32K_Q1  ·  XTAL 32k (?)</text>
+<rect x="581.4" y="735.0" width="18" height="18" fill="#14b8a6" stroke="#374151" stroke-width="0.8"/>
+<text x="590.4" y="748.0" text-anchor="middle" font-size="9" fill="#ffffff">4</text>
+<text transform="translate(590.4,761.0) rotate(90)" text-anchor="start" font-size="12" fill="#1f2937">4  X32K_Q2  ·  XTAL 32k (?)</text>
+<rect x="617.2" y="735.0" width="18" height="18" fill="#f59e0b" stroke="#374151" stroke-width="0.8"/>
+<text x="626.2" y="748.0" text-anchor="middle" font-size="9" fill="#ffffff">5</text>
+<text transform="translate(626.2,761.0) rotate(90)" text-anchor="start" font-size="12" fill="#1f2937">5  DIO_0  ·  LED 1</text>
+<rect x="653.1" y="735.0" width="18" height="18" fill="#f59e0b" stroke="#374151" stroke-width="0.8"/>
+<text x="662.1" y="748.0" text-anchor="middle" font-size="9" fill="#ffffff">6</text>
+<text transform="translate(662.1,761.0) rotate(90)" text-anchor="start" font-size="12" fill="#1f2937">6  DIO_1  ·  LED 2</text>
+<rect x="688.9" y="735.0" width="18" height="18" fill="#f97316" stroke="#374151" stroke-width="0.8"/>
+<text x="697.9" y="748.0" text-anchor="middle" font-size="9" fill="#ffffff">7</text>
+<text transform="translate(697.9,761.0) rotate(90)" text-anchor="start" font-size="12" fill="#1f2937">7  DIO_2  ·  strap boot (BIM)</text>
+<rect x="724.8" y="735.0" width="18" height="18" fill="#e5e7eb" stroke="#374151" stroke-width="0.8"/>
+<text x="733.8" y="748.0" text-anchor="middle" font-size="9" fill="#1f2937">8</text>
+<text transform="translate(733.8,761.0) rotate(90)" text-anchor="start" font-size="12" fill="#1f2937">8  DIO_3  ·  —</text>
+<rect x="760.6" y="735.0" width="18" height="18" fill="#3b82f6" stroke="#374151" stroke-width="0.8"/>
+<text x="769.6" y="748.0" text-anchor="middle" font-size="9" fill="#ffffff">9</text>
+<text transform="translate(769.6,761.0) rotate(90)" text-anchor="start" font-size="12" fill="#1f2937">9  DIO_4  ·  NFC CS</text>
+<rect x="796.4" y="735.0" width="18" height="18" fill="#3b82f6" stroke="#374151" stroke-width="0.8"/>
+<text x="805.4" y="748.0" text-anchor="middle" font-size="9" fill="#ffffff">10</text>
+<text transform="translate(805.4,761.0) rotate(90)" text-anchor="start" font-size="12" fill="#1f2937">10  DIO_5  ·  NFC MOSI</text>
+<rect x="832.2" y="735.0" width="18" height="18" fill="#3b82f6" stroke="#374151" stroke-width="0.8"/>
+<text x="841.2" y="748.0" text-anchor="middle" font-size="9" fill="#ffffff">11</text>
+<text transform="translate(841.2,761.0) rotate(90)" text-anchor="start" font-size="12" fill="#1f2937">11  DIO_6  ·  NFC SCLK</text>
+<rect x="868.1" y="735.0" width="18" height="18" fill="#10b981" stroke="#374151" stroke-width="0.8"/>
+<text x="877.1" y="748.0" text-anchor="middle" font-size="9" fill="#ffffff">12</text>
+<text transform="translate(877.1,761.0) rotate(90)" text-anchor="start" font-size="12" fill="#1f2937">12  DIO_7  ·  EPD NC</text>
+<rect x="895.0" y="708.1" width="18" height="18" fill="#9ca3af" stroke="#374151" stroke-width="0.8"/>
+<text x="904.0" y="720.1" text-anchor="middle" font-size="9" fill="#ffffff">13</text>
+<text x="921.0" y="721.1" text-anchor="start" font-size="12" fill="#1f2937">13  VDDS2  ·  pwr DIO</text>
+<rect x="895.0" y="672.2" width="18" height="18" fill="#10b981" stroke="#374151" stroke-width="0.8"/>
+<text x="904.0" y="684.2" text-anchor="middle" font-size="9" fill="#ffffff">14</text>
+<text x="921.0" y="685.2" text-anchor="start" font-size="12" fill="#1f2937">14  DIO_8  ·  EPD BS1</text>
+<rect x="895.0" y="636.4" width="18" height="18" fill="#10b981" stroke="#374151" stroke-width="0.8"/>
+<text x="904.0" y="648.4" text-anchor="middle" font-size="9" fill="#ffffff">15</text>
+<text x="921.0" y="649.4" text-anchor="start" font-size="12" fill="#1f2937">15  DIO_9  ·  EPD BUSY</text>
+<rect x="895.0" y="600.6" width="18" height="18" fill="#10b981" stroke="#374151" stroke-width="0.8"/>
+<text x="904.0" y="612.6" text-anchor="middle" font-size="9" fill="#ffffff">16</text>
+<text x="921.0" y="613.6" text-anchor="start" font-size="12" fill="#1f2937">16  DIO_10  ·  EPD RST</text>
+<rect x="895.0" y="564.8" width="18" height="18" fill="#10b981" stroke="#374151" stroke-width="0.8"/>
+<text x="904.0" y="576.8" text-anchor="middle" font-size="9" fill="#ffffff">17</text>
+<text x="921.0" y="577.8" text-anchor="start" font-size="12" fill="#1f2937">17  DIO_11  ·  EPD DC</text>
+<rect x="895.0" y="528.9" width="18" height="18" fill="#10b981" stroke="#374151" stroke-width="0.8"/>
+<text x="904.0" y="540.9" text-anchor="middle" font-size="9" fill="#ffffff">18</text>
+<text x="921.0" y="541.9" text-anchor="start" font-size="12" fill="#1f2937">18  DIO_12  ·  EPD CS</text>
+<rect x="895.0" y="493.1" width="18" height="18" fill="#e5e7eb" stroke="#374151" stroke-width="0.8"/>
+<text x="904.0" y="505.1" text-anchor="middle" font-size="9" fill="#1f2937">19</text>
+<text x="921.0" y="506.1" text-anchor="start" font-size="12" fill="#1f2937">19  DIO_13  ·  —</text>
+<rect x="895.0" y="457.2" width="18" height="18" fill="#f59e0b" stroke="#374151" stroke-width="0.8"/>
+<text x="904.0" y="469.2" text-anchor="middle" font-size="9" fill="#ffffff">20</text>
+<text x="921.0" y="470.2" text-anchor="start" font-size="12" fill="#1f2937">20  DIO_14  ·  LED 3</text>
+<rect x="895.0" y="421.4" width="18" height="18" fill="#f97316" stroke="#374151" stroke-width="0.8"/>
+<text x="904.0" y="433.4" text-anchor="middle" font-size="9" fill="#ffffff">21</text>
+<text x="921.0" y="434.4" text-anchor="start" font-size="12" fill="#1f2937">21  DIO_15  ·  ROM-BL backdoor</text>
+<rect x="895.0" y="385.6" width="18" height="18" fill="#9ca3af" stroke="#374151" stroke-width="0.8"/>
+<text x="904.0" y="397.6" text-anchor="middle" font-size="9" fill="#ffffff">22</text>
+<text x="921.0" y="398.6" text-anchor="start" font-size="12" fill="#1f2937">22  VDDS3  ·  pwr DIO</text>
+<rect x="895.0" y="349.8" width="18" height="18" fill="#9ca3af" stroke="#374151" stroke-width="0.8"/>
+<text x="904.0" y="361.8" text-anchor="middle" font-size="9" fill="#ffffff">23</text>
+<text x="921.0" y="362.8" text-anchor="start" font-size="12" fill="#1f2937">23  DCOUPL  ·  decoupling 1.27V</text>
+<rect x="895.0" y="313.9" width="18" height="18" fill="#ef4444" stroke="#374151" stroke-width="0.8"/>
+<text x="904.0" y="325.9" text-anchor="middle" font-size="9" fill="#ffffff">24</text>
+<text x="921.0" y="326.9" text-anchor="start" font-size="12" fill="#1f2937">24  JTAG_TMSC  ·  DBG TMS/SWDIO</text>
+<rect x="868.1" y="287.0" width="18" height="18" fill="#ef4444" stroke="#374151" stroke-width="0.8"/>
+<text x="877.1" y="300.0" text-anchor="middle" font-size="9" fill="#ffffff">25</text>
+<text transform="translate(877.1,279.0) rotate(-90)" text-anchor="end" font-size="12" fill="#1f2937">25  JTAG_TCKC  ·  DBG TCK/SWCLK</text>
+<rect x="832.2" y="287.0" width="18" height="18" fill="#3b82f6" stroke="#374151" stroke-width="0.8"/>
+<text x="841.2" y="300.0" text-anchor="middle" font-size="9" fill="#ffffff">26</text>
+<text transform="translate(841.2,279.0) rotate(-90)" text-anchor="end" font-size="12" fill="#1f2937">26  DIO_16  ·  NFC MISO</text>
+<rect x="796.4" y="287.0" width="18" height="18" fill="#e5e7eb" stroke="#374151" stroke-width="0.8"/>
+<text x="805.4" y="300.0" text-anchor="middle" font-size="9" fill="#1f2937">27</text>
+<text transform="translate(805.4,279.0) rotate(-90)" text-anchor="end" font-size="12" fill="#1f2937">27  DIO_17  ·  —</text>
+<rect x="760.6" y="287.0" width="18" height="18" fill="#10b981" stroke="#374151" stroke-width="0.8"/>
+<text x="769.6" y="300.0" text-anchor="middle" font-size="9" fill="#ffffff">28</text>
+<text transform="translate(769.6,279.0) rotate(-90)" text-anchor="end" font-size="12" fill="#1f2937">28  DIO_18  ·  EPD SCLK</text>
+<rect x="724.8" y="287.0" width="18" height="18" fill="#10b981" stroke="#374151" stroke-width="0.8"/>
+<text x="733.8" y="300.0" text-anchor="middle" font-size="9" fill="#ffffff">29</text>
+<text transform="translate(733.8,279.0) rotate(-90)" text-anchor="end" font-size="12" fill="#1f2937">29  DIO_19  ·  EPD SDA/MOSI</text>
+<rect x="688.9" y="287.0" width="18" height="18" fill="#f97316" stroke="#374151" stroke-width="0.8"/>
+<text x="697.9" y="300.0" text-anchor="middle" font-size="9" fill="#ffffff">30</text>
+<text transform="translate(697.9,279.0) rotate(-90)" text-anchor="end" font-size="12" fill="#1f2937">30  DIO_20  ·  flash-ext CS (muerta)</text>
+<rect x="653.1" y="287.0" width="18" height="18" fill="#f97316" stroke="#374151" stroke-width="0.8"/>
+<text x="662.1" y="300.0" text-anchor="middle" font-size="9" fill="#ffffff">31</text>
+<text transform="translate(662.1,279.0) rotate(-90)" text-anchor="end" font-size="12" fill="#1f2937">31  DIO_21  ·  pulsador</text>
+<rect x="617.2" y="287.0" width="18" height="18" fill="#e5e7eb" stroke="#374151" stroke-width="0.8"/>
+<text x="626.2" y="300.0" text-anchor="middle" font-size="9" fill="#1f2937">32</text>
+<text transform="translate(626.2,279.0) rotate(-90)" text-anchor="end" font-size="12" fill="#1f2937">32  DIO_22  ·  —</text>
+<rect x="581.4" y="287.0" width="18" height="18" fill="#9ca3af" stroke="#374151" stroke-width="0.8"/>
+<text x="590.4" y="300.0" text-anchor="middle" font-size="9" fill="#ffffff">33</text>
+<text transform="translate(590.4,279.0) rotate(-90)" text-anchor="end" font-size="12" fill="#1f2937">33  DCDC_SW  ·  DC/DC (inductor)</text>
+<rect x="545.6" y="287.0" width="18" height="18" fill="#9ca3af" stroke="#374151" stroke-width="0.8"/>
+<text x="554.6" y="300.0" text-anchor="middle" font-size="9" fill="#ffffff">34</text>
+<text transform="translate(554.6,279.0) rotate(-90)" text-anchor="end" font-size="12" fill="#1f2937">34  VDDS_DCDC  ·  pwr DC/DC</text>
+<rect x="509.8" y="287.0" width="18" height="18" fill="#ef4444" stroke="#374151" stroke-width="0.8"/>
+<text x="518.8" y="300.0" text-anchor="middle" font-size="9" fill="#ffffff">35</text>
+<text transform="translate(518.8,279.0) rotate(-90)" text-anchor="end" font-size="12" fill="#1f2937">35  RESET_N  ·  DBG NRST</text>
+<rect x="473.9" y="287.0" width="18" height="18" fill="#e5e7eb" stroke="#374151" stroke-width="0.8"/>
+<text x="482.9" y="300.0" text-anchor="middle" font-size="9" fill="#1f2937">36</text>
+<text transform="translate(482.9,279.0) rotate(-90)" text-anchor="end" font-size="12" fill="#1f2937">36  DIO_23  ·  —</text>
+<rect x="447.0" y="313.9" width="18" height="18" fill="#e5e7eb" stroke="#374151" stroke-width="0.8"/>
+<text x="456.0" y="325.9" text-anchor="middle" font-size="9" fill="#1f2937">37</text>
+<text x="439.0" y="326.9" text-anchor="end" font-size="12" fill="#1f2937">37  DIO_24  ·  —</text>
+<rect x="447.0" y="349.8" width="18" height="18" fill="#e5e7eb" stroke="#374151" stroke-width="0.8"/>
+<text x="456.0" y="361.8" text-anchor="middle" font-size="9" fill="#1f2937">38</text>
+<text x="439.0" y="362.8" text-anchor="end" font-size="12" fill="#1f2937">38  DIO_25  ·  —</text>
+<rect x="447.0" y="385.6" width="18" height="18" fill="#e5e7eb" stroke="#374151" stroke-width="0.8"/>
+<text x="456.0" y="397.6" text-anchor="middle" font-size="9" fill="#1f2937">39</text>
+<text x="439.0" y="398.6" text-anchor="end" font-size="12" fill="#1f2937">39  DIO_26  ·  —</text>
+<rect x="447.0" y="421.4" width="18" height="18" fill="#e5e7eb" stroke="#374151" stroke-width="0.8"/>
+<text x="456.0" y="433.4" text-anchor="middle" font-size="9" fill="#1f2937">40</text>
+<text x="439.0" y="434.4" text-anchor="end" font-size="12" fill="#1f2937">40  DIO_27  ·  —</text>
+<rect x="447.0" y="457.2" width="18" height="18" fill="#f97316" stroke="#374151" stroke-width="0.8"/>
+<text x="456.0" y="469.2" text-anchor="middle" font-size="9" fill="#ffffff">41</text>
+<text x="439.0" y="470.2" text-anchor="end" font-size="12" fill="#1f2937">41  DIO_28  ·  RFC_GPO0 (PA/LNA?)</text>
+<rect x="447.0" y="493.1" width="18" height="18" fill="#f97316" stroke="#374151" stroke-width="0.8"/>
+<text x="456.0" y="505.1" text-anchor="middle" font-size="9" fill="#ffffff">42</text>
+<text x="439.0" y="506.1" text-anchor="end" font-size="12" fill="#1f2937">42  DIO_29  ·  RFC_GPO1 (PA/LNA?)</text>
+<rect x="447.0" y="528.9" width="18" height="18" fill="#e5e7eb" stroke="#374151" stroke-width="0.8"/>
+<text x="456.0" y="540.9" text-anchor="middle" font-size="9" fill="#1f2937">43</text>
+<text x="439.0" y="541.9" text-anchor="end" font-size="12" fill="#1f2937">43  DIO_30  ·  —</text>
+<rect x="447.0" y="564.8" width="18" height="18" fill="#9ca3af" stroke="#374151" stroke-width="0.8"/>
+<text x="456.0" y="576.8" text-anchor="middle" font-size="9" fill="#ffffff">44</text>
+<text x="439.0" y="577.8" text-anchor="end" font-size="12" fill="#1f2937">44  VDDS  ·  pwr principal</text>
+<rect x="447.0" y="600.6" width="18" height="18" fill="#9ca3af" stroke="#374151" stroke-width="0.8"/>
+<text x="456.0" y="612.6" text-anchor="middle" font-size="9" fill="#ffffff">45</text>
+<text x="439.0" y="613.6" text-anchor="end" font-size="12" fill="#1f2937">45  VDDR  ·  pwr regulador</text>
+<rect x="447.0" y="636.4" width="18" height="18" fill="#14b8a6" stroke="#374151" stroke-width="0.8"/>
+<text x="456.0" y="648.4" text-anchor="middle" font-size="9" fill="#ffffff">46</text>
+<text x="439.0" y="649.4" text-anchor="end" font-size="12" fill="#1f2937">46  X24M_N  ·  XTAL 24 MHz</text>
+<rect x="447.0" y="672.2" width="18" height="18" fill="#14b8a6" stroke="#374151" stroke-width="0.8"/>
+<text x="456.0" y="684.2" text-anchor="middle" font-size="9" fill="#ffffff">47</text>
+<text x="439.0" y="685.2" text-anchor="end" font-size="12" fill="#1f2937">47  X24M_P  ·  XTAL 24 MHz</text>
+<rect x="447.0" y="708.1" width="18" height="18" fill="#9ca3af" stroke="#374151" stroke-width="0.8"/>
+<text x="456.0" y="720.1" text-anchor="middle" font-size="9" fill="#ffffff">48</text>
+<text x="439.0" y="721.1" text-anchor="end" font-size="12" fill="#1f2937">48  VDDR_RF  ·  pwr RF</text>
+<text x="680" y="584" text-anchor="middle" font-size="12" fill="#9ca3af">pad térmico (EGP) = GND</text>
+<text x="60" y="1050" font-size="13" font-weight="bold" fill="#374151">Leyenda</text>
+<rect x="60" y="1055" width="16" height="16" rx="3" fill="#f59e0b" stroke="#374151" stroke-width="0.8"/>
+<text x="82" y="1068" font-size="12.5" fill="#1f2937">LEDs estado</text>
+<rect x="290" y="1055" width="16" height="16" rx="3" fill="#3b82f6" stroke="#374151" stroke-width="0.8"/>
+<text x="312" y="1068" font-size="12.5" fill="#1f2937">NFC FM11NC08S</text>
+<rect x="520" y="1055" width="16" height="16" rx="3" fill="#10b981" stroke="#374151" stroke-width="0.8"/>
+<text x="542" y="1068" font-size="12.5" fill="#1f2937">EPD HINK-E0213A10</text>
+<rect x="750" y="1055" width="16" height="16" rx="3" fill="#ef4444" stroke="#374151" stroke-width="0.8"/>
+<text x="772" y="1068" font-size="12.5" fill="#1f2937">Debug / JTAG-SWD</text>
+<rect x="980" y="1055" width="16" height="16" rx="3" fill="#a855f7" stroke="#374151" stroke-width="0.8"/>
+<text x="1002" y="1068" font-size="12.5" fill="#1f2937">RF (antena)</text>
+<rect x="60" y="1081" width="16" height="16" rx="3" fill="#14b8a6" stroke="#374151" stroke-width="0.8"/>
+<text x="82" y="1094" font-size="12.5" fill="#1f2937">Osciladores</text>
+<rect x="290" y="1081" width="16" height="16" rx="3" fill="#9ca3af" stroke="#374151" stroke-width="0.8"/>
+<text x="312" y="1094" font-size="12.5" fill="#1f2937">Alimentación / GND</text>
+<rect x="520" y="1081" width="16" height="16" rx="3" fill="#f97316" stroke="#374151" stroke-width="0.8"/>
+<text x="542" y="1094" font-size="12.5" fill="#1f2937">Otros GPIO usados</text>
+<rect x="750" y="1081" width="16" height="16" rx="3" fill="#e5e7eb" stroke="#374151" stroke-width="0.8"/>
+<text x="772" y="1094" font-size="12.5" fill="#1f2937">Sin uso conocido</text>
+</svg>
