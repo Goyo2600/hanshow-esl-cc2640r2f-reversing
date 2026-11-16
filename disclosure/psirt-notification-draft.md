@@ -225,6 +225,24 @@ transporte; **no** requiere credenciales adicionales.
 CRC (no registrarlo) en imagen completa; no depender de una clave simétrica compartida por el parque.
 **Severidad propuesta:** Alta (crítica en cadena con V-8).
 
+### V-11 · Control no autenticado de parámetros por radio (comandos en claro)
+Algunas clases de comando de la sesión de radio se procesan **sin cifrar** (no pasan por el descifrado
+AES). Por esa vía, la etiqueta acepta cambios de **parámetros** —entre ellos el estado de sus
+**indicadores LED** y el patrón— **sin la clave de transporte**: el único filtro es un identificador de
+2 bytes que, además, se **emite en claro** en las balizas periódicas de la etiqueta.
+**Impacto:** un atacante en proximidad de radio, **sin conocer la clave**, puede influir en el estado
+observable y en parámetros de la etiqueta usando solo un identificador que es **público** (se difunde).
+Es un **control no autenticado**. El alcance económico es menor que V-10 (el contenido de pantalla/precio
+sí exige la clave), pero evidencia que la barrera criptográfica **no cubre** todas las rutas de control.
+**Confirmado dinámicamente** por emulación del firmware: la **máquina de estados real** procesa una trama
+de la clase en claro **sin invocar el descifrado** y alcanza el control de parámetros/LED (prueba de
+concepto reproducible disponible bajo divulgación coordinada), **sin transmisión de radio**.
+**Precondición:** enganche de sesión de radio (identidad de fábrica, difundida) y el identificador de
+2 bytes (difundido); **no** requiere la clave de transporte.
+**Mitigación recomendada:** autenticar también los comandos de las clases "en claro" (MAC/firma, o exigir
+sesión cifrada para cualquier comando con efecto); no basar ningún control en un identificador difundido.
+**Severidad propuesta:** Media.
+
 ## 4. Material técnico disponible
 
 Puedo proporcionar, **bajo acuerdo de divulgación coordinada**: ubicaciones exactas en el firmware

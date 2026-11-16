@@ -366,6 +366,40 @@ depuración del SoC están habilitadas (F-05).
 
 
 
+### F-12 · Control no autenticado de parámetros/LED por RF (clases de comando en claro)
+- **Severidad:** **Media.** Impacto operativo menor que F-11, pero amplía la superficie de control
+  **sin clave** y confirma que las clases "en claro" abren rutas de control sin autenticación.
+- **Descripción:** los comandos de sesión de clases **`0x60/0x80/0xE0` NO pasan por la puerta AES**
+  (estado 17 de la FSM los deja en claro). La **clase `0x80`** (clasificador `app_cmd_type_to_handler_idx`
+  → handler idx 17 → `app_cmd_h80_params`, 0x7108) **actualiza parámetros de LED/patrón** y despierta la
+  tarea de LED (`app_led_params_apply_post_sems` → `app_led_pattern_params_load_sanitize` + post de
+  semáforo). El **único filtro** es un `check_bytes` de **2 bytes de id** (`word_20002B09`), un id de
+  nodo/grupo que **viaja en claro** (va en el heartbeat / deriva del id de nodo). Además,
+  `app_cmd_dispatch_by_id` (0xCE0C) con **id 180** y subcomando ASCII `'p'`(112)/`'r'`(114) →
+  `app_cmd_p_r_led_sem_post_hard` → **`app_led_set_three_on`** (enciende los 3 LEDs DIO0/1/14). Ninguna
+  de estas rutas requiere la **clave de transporte**.
+- **Impacto:** un atacante en proximidad RF, **sin la clave AES**, puede influir en el estado
+  observable (LEDs/patrón) y en parámetros de la etiqueta, gated solo por un id **broadcast**. Control
+  **no autenticado**. (El cambio de imagen/precio sí necesita clave — eso es F-11; aquí el punto es que
+  existen rutas de control que la puerta AES **no** protege.)
+- **Precondición:** enganche de sesión RF (sync word / id de nodo de fábrica, presentes y broadcast) +
+  el id de 2 B (broadcast). **No** requiere la clave de transporte.
+- **Confirmación dinámica (emulación Unicorn):** `rf_led_unauth_poc.py` dribla la **máquina de estados
+  real** (`app_proto_state_machine`) desde el estado 17 con una trama **clase 0x80** inyectada: la FSM
+  **no invoca siquiera la puerta AES** (clase en claro por diseño), la clasifica al **handler 17** y
+  alcanza `app_led_params_apply_post_sems`. Contraste con clase 0x40: la puerta AES **sí** se invoca con
+  `a2=1` (la **clase** activa el descifrado). Es la clase, no el estado de la clave, lo que decide. No
+  se transmite nada.
+- **Ubicación:** `app_cmd_type_to_handler_idx` (0xB7B8), `app_cmd_h80_params` (0x7108),
+  `app_led_params_apply_post_sems` (0xAC24), `app_cmd_dispatch_by_id` (0xCE0C),
+  `app_cmd_p_r_led_sem_post_hard` (0xA694), `app_led_set_three_on` (0xCE5C).
+- **Recomendación:** autenticar también las clases de comando "en claro" (MAC/firma, o exigir sesión
+  cifrada para cualquier comando con efecto); no gatear control solo por un id broadcast.
+- **Confianza:** **alta** — rutas y ausencia de AES verificadas en el IDB y por emulación del código
+  real (FSM real).
+
+
+
 ## Correspondencia con el PSIRT (F ↔ V)
 
 El borrador de notificación (`psirt-notification-draft.md`) numera las vulnerabilidades como
@@ -386,6 +420,7 @@ uno. Tabla de equivalencia:
 | F-09 | V-8 ⭑ | OOB read en parser APDU NFC → fuga de clave de transporte sin autenticar |
 | F-10 | V-9 | OOB write en parser APDU NFC (UPDATE BINARY) |
 | F-11 | V-10 ⭑ | Suplantación de contenido/precio de pantalla por RF |
+| F-12 | V-11 | Control no autenticado de parámetros/LED por RF (clases de comando en claro) |
 
 ⭑ = cadena de mayor impacto de negocio (F-09 recupera la clave → F-11 falsifica el precio a escala).
 
