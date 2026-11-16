@@ -869,3 +869,68 @@ mismo plano). Común a GND ⇒ **común-cátodo** ⇒ **activo-ALTO**, que **coi
 (`app_led_set_three_on` escribe DOUT=1 para encender). Confianza media-alta (el plano se infiere del
 via-stitching, no de una medida de continuidad). Los pads `GPO0`/`GPO1` cercanos **no** son los LEDs:
 son puntos de test dorados junto al MCU.
+
+### 14.2 Pinout físico del VQFN-48 (paquete RGZ) ↔ periféricos
+
+Cruce del **pin físico** del encapsulado (de la tabla *Signal Descriptions – RGZ Package* del
+[datasheet del CC2640R2F, SWRS204C](https://www.ti.com/lit/ds/symlink/cc2640r2f.pdf)) con la **función
+DIO** deducida del firmware (§14) y los **componentes** del PCB (§14.1). Confianza: DIO→función =
+firmware (alta, verificada); DIO→pin = datasheet (exacto); el PCB corrobora los componentes (no se
+trazó pad a pad en la foto — inviable a ojo en un QFN).
+
+**LEDs de estado** (`app_led_set_three_on` 0xCE5C, GPIO DOUT activo-ALTO):
+
+| LED | DIO | Pin |
+|-----|-----|----:|
+| LED 1 | DIO_0 | 5 |
+| LED 2 | DIO_1 | 6 |
+| LED 3 | DIO_14 | 20 |
+
+**NFC — Fudan FM11NC08S** (SSI1 + CS por GPIO; `SetUp_NFC_PINS` 0xB5F0):
+
+| Señal | DIO | Pin |
+|-------|-----|----:|
+| CS (activo-bajo) | DIO_4 | 9 |
+| MOSI / TX | DIO_5 | 10 |
+| SCLK | DIO_6 | 11 |
+| MISO / RX | DIO_16 | 26 |
+
+**EPD — HINK-E0213A10** (SPI bit-bang; `setup_EPD_Screen` 0x9EE8):
+
+| Señal | DIO | Pin |
+|-------|-----|----:|
+| BS1 | DIO_8 | 14 |
+| BUSY | DIO_9 | 15 |
+| RST | DIO_10 | 16 |
+| DC | DIO_11 | 17 |
+| CS | DIO_12 | 18 |
+| SCLK | DIO_18 | 28 |
+| SDA / MOSI | DIO_19 | 29 |
+| (NC, pin 1 panel) | DIO_7 | 12 |
+
+**Otras señales relevantes (no GPIO de periférico):**
+
+| Pin | Señal (datasheet) | Uso en la placa |
+|----:|-------------------|-----------------|
+| 24 | `JTAG_TMSC` | cabecera debug **TMS** (SWDIO) — F-05 |
+| 25 | `JTAG_TCKC` | cabecera debug **TCK** (SWCLK) — F-05 |
+| 35 | `RESET_N` | cabecera debug **NRST** |
+| 7 | DIO_2 | strap de arranque (lo lee el BIM) |
+| 21 | DIO_15 | backdoor del bootloader ROM (activo-bajo, CCFG) |
+| 31 | DIO_21 | pulsador (activo-bajo, IRQ GPIO) |
+| 41 / 42 | DIO_28 / DIO_29 | `RFC_GPO0/1` (probable control PA/LNA) |
+| 30 | DIO_20 | CS de la flash externa (código TI muerto; no poblada) |
+| 1 / 2 | `RF_P` / `RF_N` | red de adaptación RF → antena 2.4 GHz |
+| 46 / 47 | `X24M_N` / `X24M_P` | **XTAL 24 MHz** (confirmado en PCB) |
+| 3 / 4 | `X32K_Q1` / `X32K_Q2` | pines XTAL 32 kHz (presencia no confirmada en la foto) |
+| 44 · 13 · 22 | `VDDS` · `VDDS2` · `VDDS3` | alimentación principal / de DIO (1.8–3.8 V) |
+| 45 · 48 · 34 | `VDDR` · `VDDR_RF` · `VDDS_DCDC` | raíles del regulador/DC-DC |
+| 33 · 23 | `DCDC_SW` · `DCOUPL` | conmutación DC/DC (inductor) · decoupling 1.27 V |
+| EGP | GND | pad térmico expuesto (masa) |
+
+> La UART `RXD`/`TXD` de la cabecera de debug es la **del bootloader ROM** (la app no configura UART);
+> sus DIO los fija la ROM/CCFG (`BL_CONFIG`), no el código de aplicación. `TEST` entra al modo
+> fábrica del SoC. Pin-físico ↔ DIO anotado también en el IDB (comentarios de 0xCE5C/0xB5F0/0x9EE8).
+
+> **DIO sin uso conocido en esta placa:** DIO_3 (pin 8), DIO_13 (pin 19), DIO_17 (pin 27),
+> DIO_22 (pin 32), DIO_23–DIO_30 (pines 36–43, salvo 28/29). No referenciados por el firmware.
