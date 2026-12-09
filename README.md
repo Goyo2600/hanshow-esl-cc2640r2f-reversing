@@ -184,8 +184,12 @@ respectivos dueños.
 Captura **en banco** de los resultados de este trabajo sobre una **etiqueta propia**: control por RF
 (entrega de imagen y/o LED) emulando el *gateway* con SDR, con el panel refrescando de forma autónoma.
 
-▶️ **[Ver la demostración](videos/VID-20261208-WA0016.mp4)** — `videos/VID-20261208-WA0016.mp4`
-(se reproduce al abrirlo en GitHub; ver también [`videos/`](videos/)).
+<p align="center">
+  <video src="https://github.com/Goyo2600/hanshow-esl-cc2640r2f-reversing/raw/main/videos/VID-20261208-WA0016.mp4" controls muted width="80%"></video>
+</p>
+
+Si el reproductor no carga, abre el fichero directamente:
+**[`videos/VID-20261208-WA0016.mp4`](videos/VID-20261208-WA0016.mp4)**.
 
 > El vídeo **no** contiene identidades de unidad, valores de clave ni comandos de emisión: solo el
 > efecto observable sobre hardware propio en laboratorio aislado.
