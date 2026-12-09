@@ -19,9 +19,9 @@
 Ingeniería inversa **bottom-up e iterativa** del firmware de una etiqueta electrónica de
 estantería (ESL) de Hanshow basada en el SoC **TI CC2640R2F** (ARM Cortex-M3, Thumb-2):
 arranque y gestor BIM, RTOS, protocolo RF propietario dual-PHY, pipeline de pantalla e-paper,
-frontend NFC y cadena de **actualización de imagen/OTA**. Análisis sobre una **única unidad de
-laboratorio sin aprovisionar**, asistido por agentes de IA, con emulación parcial y correlación
-con el hardware físico.
+frontend NFC y cadena de **actualización de imagen/OTA**. El **análisis de firmware** parte de una
+unidad **sin aprovisionar**; la **validación física** se realizó sobre **varias unidades propias de
+laboratorio**. Asistido por agentes de IA, con emulación parcial y correlación con el hardware físico.
 
 **El objetivo en una línea.** MCU **TI CC2640R2F** · rol: **ESL** (pantalla e-paper 2.13″ 122×250,
 SSD1675-class) · RF propietario **dual-PHY** (2-FSK GenFSK + BLE5) sobre **TI-RTOS** (sin stack
@@ -90,10 +90,11 @@ envío, acuse del fabricante, validación independiente ni CVE**. Véase la
   script TX genera IQ y contiene una vía opcional de emisión, desactivada por defecto; el RX
   permite captura. No es correcto describir todo el material como incapaz de interactuar con
   hardware: tener TX desactivado no demuestra inocuidad, compatibilidad ni cumplimiento
-  radioeléctrico, y los parámetros PHY pendientes y la ausencia de validación RF real limitan
-  sus conclusiones.
-- Trabajo realizado sobre una **única unidad de laboratorio sin aprovisionar**. Sin garantías;
-  úsalo bajo tu responsabilidad.
+  radioeléctrico. La capa física RF ya se **confirmó por captura SDR** (ver
+  [validación RF](docs/rf-capture-findings.md)), pero **estos scripts publicados** no incluyen la
+  validación de interoperabilidad por radio ni material armado de emisión.
+- Trabajo realizado sobre **unidades de laboratorio propias** del investigador (el análisis de
+  firmware, sobre una unidad sin aprovisionar). Sin garantías; úsalo bajo tu responsabilidad.
 
 ## 📸 El hardware
 
@@ -175,3 +176,16 @@ público.
 [MIT](LICENSE), **solo** sobre el trabajo original (análisis, PoCs, herramientas). No cubre ni
 incluye el firmware de Hanshow ni la ROM/SDK de Texas Instruments. Marcas y productos, de sus
 respectivos dueños.
+
+---
+
+## 🎥 Demostración en vídeo
+
+Captura **en banco** de los resultados de este trabajo sobre una **etiqueta propia**: control por RF
+(entrega de imagen y/o LED) emulando el *gateway* con SDR, con el panel refrescando de forma autónoma.
+
+▶️ **[Ver la demostración](videos/VID-20261208-WA0016.mp4)** — `videos/VID-20261208-WA0016.mp4`
+(se reproduce al abrirlo en GitHub; ver también [`videos/`](videos/)).
+
+> El vídeo **no** contiene identidades de unidad, valores de clave ni comandos de emisión: solo el
+> efecto observable sobre hardware propio en laboratorio aislado.

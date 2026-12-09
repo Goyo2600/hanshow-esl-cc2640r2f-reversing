@@ -18,12 +18,12 @@ La revisión no cambia los algoritmos ni añade capacidades de ataque.
 |---|---|---|
 | Alcance de RF | La portada negaba generadores transmitibles, pero TX genera IQ y contiene emisión opcional; RX contiene captura | Aviso ajustado a las capacidades existentes, sin modificar los scripts |
 | Clave por defecto | Se decía que TX no admitía claves de campo, pero su argumento de clave es configurable | Se distingue valor por defecto de restricción técnica |
-| Tipo de pruebas | Se atribuía emulación de firmware a los ocho scripts | Cinco usan Unicorn; render, TX y RX son Python sin ejecución del firmware |
+| Tipo de pruebas | Se atribuía emulación de firmware a los ocho scripts | Cinco usan Unicorn; render, TX y RX son Python sin ejecución del firmware *(ampliado después a 9 scripts / 6 con Unicorn al añadir la PoC de F-12)* |
 | Fidelidad TX | Se presentaban solo parámetros PHY como pendientes, aunque el constructor de sesión contiene simplificaciones didácticas respecto a la documentación | Se documenta que tampoco está validada la fidelidad de aplicación; no se completa el generador |
 | Evidencia física NFC | Un SELECT pre-auth se presentaba junto a la fuga de clave, dando pie a leer ambos como confirmados físicamente | Se separan primer SELECT físico descrito, lectura OOB emulada y extracción aprovisionada no demostrada |
 | Alcance entre etiquetas | Se afirmaba falsificación de precios a escala sin conocer el ámbito de claves | Impacto condicionado a clave, configuración y compatibilidad RF reales |
 | AES en F-01 | Figuraba una duda ECB/CTR ya resuelta por el dispatcher descrito en el mismo informe | Se alinea F-01 con F-07, sin afirmar que Unicorn emule CRYPTO |
-| Once hallazgos | El total podía confundirse con once vulnerabilidades confirmadas | Se mantiene F-01 a F-11 y se explicita F-06 informativo, sin confirmación del fabricante |
+| Once hallazgos | El total podía confundirse con once vulnerabilidades confirmadas | Se mantiene F-01 a F-11 y se explicita F-06 informativo, sin confirmación del fabricante *(ampliado después a F-13; ver [Actualización 2026-12-09](#actualización-2026-12-09--validación-física-sobre-hardware-propio))* |
 | Estado de publicación | El informe público seguía llamándose borrador interno no publicado | Estado actualizado y borradores de notificación identificados como tales |
 | Instrucciones locales | La portada cambiaba a `pocs/`, pero los scripts buscan dumps en el directorio de trabajo | Ejecución documentada desde la raíz; no se cambian los scripts |
 | Inferencia RX | Se afirmaba ausencia de falsos positivos por CRC16 y corrección general por selftest | Se acota a un ensayo sintético y a candidatos sujetos a corroboración |

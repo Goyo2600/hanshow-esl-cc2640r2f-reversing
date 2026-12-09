@@ -18,7 +18,7 @@ Ingeniería inversa **bottom-up e iterativa** del firmware del SoC **TI CC2640R2
 - **Fase C (BIM) completa:** BIM `0x1E000` nombrado `bim_*`, flujo de arranque, validación y apply OTA documentados (§11 de `firmware-architecture.md`). Marca: **Hanshow**.
 - **Entrega de imagen (EPD) reversada a byte:** camino RF→panel completo (§12.5/§12.6). Framing de trama de sesión, troceo en chunks y stream de opcodes gfx resueltos a nivel de byte (ver *Entrega de imagen* en Arquitectura y *Cabos sueltos*). **Intérprete gfx `g_gfx_opcode_table` 100% cubierto** (opcodes 3,5,7,8,10–17 nombrados; opcode 15 chunked cerrado el 2026-11-15).
 - **Correlación con el PCB (foto 2 caras):** confirma en silicio MCU/NFC(FM11NC08S)/panel(HINK-E0213A10)/XTAL 24MHz; cabecera de debug poblada (refuerza F-05); UART = solo bootloader ROM (la app no configura ninguna); 3 LEDs DIO0/1/14 activo-ALTO. Detalle en §14.1.
-- **Seguridad:** 11 hallazgos (F-01…F-11) en `security-findings.md`; borrador PSIRT (V-1…V-10 + PDF). 8 PoCs educativas en `.venv` (6 emulación Unicorn + 2 RF HackRF TX/RX); ver `POCS-README.md`.
+- **Seguridad:** 13 hallazgos (F-01…F-13) en `security-findings.md`; borrador PSIRT (V-1…V-12 + PDF). 9 PoCs educativas en `.venv` (6 emulación Unicorn + render Python + 2 RF HackRF TX/RX); ver `POCS-README.md`.
 - **Pendiente (fuera del alcance del binario):** fijar los 4 parámetros de capa física RF (longitud de preámbulo, valor de sync word, whitening, CRC HW) requiere una **captura SDR real** (HackRF) de un intercambio; marcados `[VERIFICAR]` en `rf_hackrf_tx_poc.py`. Pool `_lowconf`/`_maybe` convergido a 0 (31 `_hard` irresolubles).
 
 ## Arquitectura (resumen; detalle en firmware-architecture.md)

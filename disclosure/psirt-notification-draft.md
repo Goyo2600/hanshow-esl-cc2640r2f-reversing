@@ -243,6 +243,22 @@ concepto reproducible disponible bajo divulgación coordinada), **sin transmisi�
 sesión cifrada para cualquier comando con efecto); no basar ningún control en un identificador difundido.
 **Severidad propuesta:** Media.
 
+### V-12 · Fuga de identidad de nodo por el canal NFC sin autenticar
+Un comando propietario del canal NFC entrega, **sin autenticación AES**, la **identidad de radio del
+nodo** (identificador de activación, bytes de nodo e identificador único de la unidad). El acceso se
+habilita encadenando operaciones NFC estándar dentro de una sola sesión de proximidad, sin credenciales.
+**Impacto:** un lector NFC en proximidad obtiene el **direccionamiento** necesario para dirigir el enlace
+de radio a esa unidad concreta (esa identidad deriva la palabra de sincronismo del enlace y la "sal" del
+CRC de sesión). Combinado con V-10/V-11 facilita el *targeting* por dispositivo. **No** expone la clave de
+transporte (eso es V-8).
+**Confirmado en banco** sobre varias unidades propias con un lector ISO14443-4; los valores de identidad
+**no** se incluyen en este documento.
+**Precondición:** NFC habilitado; **no** requiere la clave NFC ni la de transporte.
+**Mitigación recomendada:** no servir identidad de nodo sin autenticar; exigir la autenticación AES antes
+de devolver cualquier dato de direccionamiento; validar siempre el CRC propietario (no condicionarlo a un
+byte del propio paquete).
+**Severidad propuesta:** Media.
+
 ## 4. Material técnico disponible
 
 Puedo proporcionar, **bajo acuerdo de divulgación coordinada**: ubicaciones exactas en el firmware

@@ -1,8 +1,8 @@
 # PoCs educativas — firmware ESL Hanshow (CC2640R2F)
 
-Ocho scripts educativos de distinto alcance. Los basados en **Unicorn** ejecutan funciones
+Nueve scripts educativos de distinto alcance. Los basados en **Unicorn** ejecutan funciones
 seleccionadas del firmware de una unidad **sin aprovisionar**, con periféricos/RTOS sustituidos
-y claves sintéticas o por defecto. **Cinco** scripts importan Unicorn; el render
+y claves sintéticas o por defecto. **Seis** scripts importan Unicorn; el render
 `epd_hola_mundo_poc.py` y los dos scripts **HackRF TX/RX son modelos Python**, no emulación
 del firmware. Acompañan a [arquitectura](../docs/firmware-architecture.md) y
 [hallazgos](../docs/security-findings.md).
