@@ -184,9 +184,7 @@ respectivos dueños.
 Captura **en banco** de los resultados de este trabajo sobre una **etiqueta propia**: control por RF
 (entrega de imagen y/o LED) emulando el *gateway* con SDR, con el panel refrescando de forma autónoma.
 
-<p align="center">
-  <video src="https://github.com/user-attachments/assets/e3e873dc-3342-4a80-ab21-e5db08c38fc8" controls muted width="80%"></video>
-</p>
+https://github.com/user-attachments/assets/e3e873dc-3342-4a80-ab21-e5db08c38fc8
 
 Si el reproductor no carga, abre el fichero directamente:
 **[`videos/VID-20261208-WA0016.mp4`](videos/VID-20261208-WA0016.mp4)**.
