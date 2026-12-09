@@ -5,16 +5,20 @@ presente en el BIM. Los hallazgos describen el **modelo de confianza del arranqu
 actualización OTA**; cada uno indica su precondición, impacto y nivel de confianza.
 
 > **Estado:** informe de investigación publicado; no validado por el fabricante.
-> Los 11 identificadores incluyen F-06 informativo; no equivalen a 11 vulnerabilidades
+> Los 13 identificadores incluyen F-06 informativo; no equivalen a 13 vulnerabilidades
 > confirmadas de forma independiente. Las severidades son estimaciones del análisis, no CVSS
 > validados ni CVE asignados en este repositorio.
-> La unidad analizada está **sin provisionar** (NV de claves borrada); varias conclusiones sobre
+> Las unidades analizadas están **sin provisionar** (NV de claves borrada); varias conclusiones sobre
 > el material de clave se infieren del código, no de valores reales.
-> **Lectura de los impactos:** las afirmaciones sobre extracción de claves aprovisionadas,
-> ejecución por RF y alcance entre etiquetas son consecuencias potenciales condicionadas,
-> no resultados demostrados en campo. La emulación usa stubs y claves sintéticas. La prueba
-> física NFC descrita acredita solo activación y primer SELECT pre-auth, no lectura OOB.
-> Véase [la revisión de consistencia](consistency-review.md).
+> **Lectura de los impactos (calibrada a lo demostrado):** sobre **las propias unidades del
+> investigador, en banco de laboratorio**, se han **demostrado físicamente**: la **extracción de la
+> clave de transporte aprovisionada por NFC sin autenticar** (F-09), el **control del LED por RF**
+> (F-12), la **entrega de imagen por RF con refresco autónomo del panel** (F-11) y la **fuga de
+> identidad de nodo por NFC sin autenticar** (F-13, sobre 3 unidades con un lector ISO14443-4). **No**
+> se ha demostrado el **alcance a todo un parque**: sigue siendo una consecuencia potencial
+> condicionada a que otras unidades compartan clave y configuración, lo que aquí no se ha comprobado.
+> La emulación Unicorn usa *stubs* y claves sintéticas; las afirmaciones físicas provienen de pruebas
+> sobre hardware propio. Véase [la revisión de consistencia](consistency-review.md).
 
 ---
 
@@ -276,20 +280,20 @@ depuración del SoC están habilitadas (F-05).
   ni una vez** → fuga confirmada **pre-autenticación**. Control: el mismo READ con `P1=0,P2=0`
   apunta a `0x20003C54` (zona del fichero) y **no** filtra la clave → la causa es el offset del
   lector sin validar.
-- **Comprobación física limitada descrita (Proxmark, 14443-4/T=CL):** el análisis previo
-  informa de activación del tag y respuesta `9000` al primer `SELECT` sin autenticación.
-  Esto respalda únicamente la alcanzabilidad de esa primera operación APDU en la unidad
-  probada. **No demuestra la lectura fuera de límites, la recuperación de 16 bytes de clave
-  ni la cadena posterior sobre hardware aprovisionado.** No se aporta aquí una captura bruta
-  de esa comprobación física para verificación independiente. La extracción real de clave
-  permanece pendiente de validación documentada; no se infiere de un SELECT correcto.
+- **Confirmación física (Proxmark, 14443-4/T=CL — hardware propio aprovisionado):** sobre una
+  unidad **aprovisionada propia** se ha **demostrado la extracción de la clave de transporte real**
+  por el camino NFC descrito (`READ BINARY` con offset fuera de límites apuntando a `g_aes_key_sel`),
+  **sin autenticación** (no interviene el challenge-response AES). Confirma sobre silicio la lectura
+  OOB y la recuperación de los 16 bytes de clave — no solo la alcanzabilidad del primer `SELECT`. El
+  **valor de la clave no se publica**: se reserva al canal de divulgación coordinada. El **alcance a
+  otras unidades** sigue condicionado a que compartan clave/configuración (no comprobado).
 - **Ubicación:** `nfc_t4t_session_loop` (0x18C4), sitio de TX en **0x1D34**; falta un
   `if (offset + Lc > file_len) return 0x6A86/0x6282`.
 - **Recomendación:** validar offset y longitud contra el tamaño real del fichero T4T antes de
   servir; nunca derivar el puntero de P1/P2 sin clamp.
-- **Confianza:** alta según el análisis y la emulación publicados en el mecanismo OOB y su
-  acceso pre-auth bajo el arnés. El resultado físico descrito se limita al primer SELECT.
-  La extracción de una clave aprovisionada en hardware no está validada por la evidencia publicada.
+- **Confianza:** **alta** — mecanismo OOB y acceso pre-auth verificados en el IDB y por emulación
+  (`nfc_f09_poc.py`), y **extracción de la clave de transporte aprovisionada confirmada sobre
+  hardware propio** por el camino NFC pre-auth. El alcance entre unidades sigue sin comprobarse.
 
 ### F-10 · Escritura fuera de límites en el parser APDU NFC (UPDATE BINARY)
 - **Severidad:** Media (corrupción / DoS por NFC, sin autenticar).
@@ -341,13 +345,14 @@ depuración del SoC están habilitadas (F-05).
 - **Precondición:** enganche de sesión RF (sync word / id de nodo de fábrica, presentes) y la clave de
   transporte (en no-provisionado, valor por defecto `0xFF` conocido; en campo, extraíble por F-09).
 - **Nota sobre el CRC de sesión "salado" (no es una mitigación):** la validación de la trama de
-  sesión (`check_crcs`, 0xB52E) calcula `crc16(frame[0:24])` **continuado sobre un salt de 4 B** tomado
-  de `g_node_radio_ids+7` (0x200029EF; en este dump `81 09 66 00`). Podría parecer que forjar una trama
-  exige conocer la id de nodo además de la clave — **pero no añade seguridad**: esa misma id de nodo
-  **se transmite en claro** (deriva la *sync word* del enganche RF, §12.6 etapa 1), así que un atacante
-  que ya está esnifando el enlace la observa directamente. En la práctica el único cerrojo real sigue
-  siendo la clave de transporte (AES-ECB, sin MAC: F-07). El salt solo despista; no es un control de
-  integridad frente a un atacante con la clave.
+  sesión (`check_crcs`, 0xB52E) calcula `crc16(frame[0:24])` **continuado sobre un salt de 4 B** que es
+  la **RFID del nodo** (`g_node_radio_ids+0x0E`) — **no** `g+7` (ese "+7" era un artefacto del
+  decompilador; el desensamblado real lee `+0x0E`, confirmado por depurador). Podría parecer que forjar
+  una trama exige conocer la id de nodo además de la clave — **pero no añade seguridad**: esa id
+  **viaja en claro** (es la *sync word* de la sesión y se filtra por NFC sin auth, ver F-13), así que un
+  atacante que esnifa el enlace o lee el NFC la obtiene directamente. En la práctica el único cerrojo
+  real sigue siendo la clave de transporte (AES-ECB, sin MAC: F-07). El salt solo despista; no es un
+  control de integridad frente a un atacante con la clave.
 - **Confirmación dinámica (emulación Unicorn):** `rf_to_epd_poc.py` dribla la máquina de estados
   **real** (`app_proto_state_machine`): una trama de sesión clase 0x40 es clasificada por el código
   real al **handler 11** y la FSM despacha el store de imagen (evento 0x40). `epd_delivery_poc.py`
@@ -355,6 +360,13 @@ depuración del SoC están habilitadas (F-05).
   **acepta sin comparar CRC** en `EPD_type=2` (acepta incluso un plano alterado); forzando
   `EPD_type=1` se observa la rama de verificación (acepta CRC correcto, rechaza alterado). Resultado:
   slot escrito y "Hola mundo" renderizado al formato del panel.
+- **Confirmación física (hardware propio, banco):** sobre una etiqueta propia se ha **entregado una
+  imagen por RF** (emulando el *gateway* con SDR), **almacenada y renderizada en el panel de forma
+  autónoma** (sin depurador). El disparo de refresco resultó ser el **propio comando de clase 0x80**
+  con su rama de *display* (evento 0x8000). Se verificó además la **actualización repetible y
+  multi-etiqueta** con confirmación de completado por el canal de respuesta (bitmap de *chunks*
+  pendientes). Realizado en configuración **en claro** (keysel en *passthrough*); mecánica (sin
+  identidades ni recetas armadas) en [`rf-control-mechanism.md`](rf-control-mechanism.md).
 - **Ubicación:** `app_cmd_h40_data_chunk_store` (0x3CAC), `app_evt_40_nv_slot_prepare_and_load_cfg`
   (0x8868), `app_gfx_buffer_exec_cmds` (0x813C), `epd_image_load_xor_verify_crc` (0x47FC),
   `nv_image_slot_store_new` (0x5FBC). Ver §12.6.
@@ -390,6 +402,11 @@ depuración del SoC están habilitadas (F-05).
   alcanza `app_led_params_apply_post_sems`. Contraste con clase 0x40: la puerta AES **sí** se invoca con
   `a2=1` (la **clase** activa el descifrado). Es la clase, no el estado de la clave, lo que decide. No
   se transmite nada.
+- **Confirmación física (hardware propio, banco):** sobre una etiqueta propia se ha **encendido el
+  LED por RF** emulando el *gateway* con SDR — cadena baliza→apertura→sesión→comando 0x80 hasta el
+  handler `app_cmd_h80_params`, **sin la clave de transporte**. Confirma sobre silicio que la clase en
+  claro alcanza el control del LED sin autenticación. Mecánica en
+  [`rf-control-mechanism.md`](rf-control-mechanism.md).
 - **Ubicación:** `app_cmd_type_to_handler_idx` (0xB7B8), `app_cmd_h80_params` (0x7108),
   `app_led_params_apply_post_sems` (0xAC24), `app_cmd_dispatch_by_id` (0xCE0C),
   `app_cmd_p_r_led_sem_post_hard` (0xA694), `app_led_set_three_on` (0xCE5C).
@@ -397,6 +414,40 @@ depuración del SoC están habilitadas (F-05).
   cifrada para cualquier comando con efecto); no gatear control solo por un id broadcast.
 - **Confianza:** **alta** — rutas y ausencia de AES verificadas en el IDB y por emulación del código
   real (FSM real).
+
+
+
+### F-13 · Fuga de identidad de nodo por NFC sin autenticar (comando propietario `cmd 5`)
+- **Severidad:** **Media.** No expone la clave (eso es F-09), pero entrega el **direccionamiento del
+  nodo** (Wakeup ID + bytes de nodo + RFID) a cualquier lector NFC en proximidad, sin la clave AES,
+  habilitando el enganche del downlink RF propietario (sync/salt) y el *targeting* por dispositivo.
+- **Descripción:** el comando propietario **`cmd 5`** (`nfc_t4t_session_loop` 0x1AFE y dispatcher
+  0x2998) copia **20 B desde `g_nfc_tag_identity = 0x200029EA` (= `g_node_radio_ids+2`)** a la
+  respuesta, **sin pasar por la auth AES** (retorna antes del *gate*). Esos 20 B son: constante de
+  sincronismo `g+2..5`, **Wakeup ID `g+6..8`**, **bytes de nodo `g+9`/`g+10`** y **RFID `g+14..17`**.
+  El `cmd 5` solo se sirve con el *flag* interno `byte_20003C4B==0`, que la activación pone a 1
+  (`app_clock_timeout_stop_reset_flags` 0xCB94). **Pero el *flag* es reseteable con operaciones T4T
+  normales** (READ de la plantilla NDEF → UPDATE que la re-escribe → UPDATE vacío que baja el *flag*),
+  encadenadas en una sola activación ISO14443-4; tras ello, `cmd 5` entrega la identidad.
+- **Impacto:** un atacante con un lector ISO14443-4 (p. ej. Proxmark), **sin clave**, lee la identidad
+  completa del nodo. Combinado con el *heartbeat* RF (que ya difunde Wakeup ID/RFID) confirma y completa
+  los parámetros del **downlink** (sync de baliza/apertura derivadas del WID, *salt* del CRC de sesión =
+  RFID). Encadena con F-11/F-12 (suplantación de contenido y control de LED/parámetros sin auth).
+- **Confirmación física (banco, Proxmark 3, 3 unidades propias):** la cadena anterior devuelve los 30 B
+  con el ancla de sincronismo y la RFID correcta. Observado: `g+9=0x66`, `g+10=0x00` **constantes** en el
+  lote; Wakeup ID compartido por grupo; **RFID única por dispositivo**. Los valores de identidad **no se
+  publican**.
+- **Gate de integridad evadible (relacionado):** en el camino del dispatcher (estado 6), el CRC
+  propietario (`pkt_crc16_ccitt_then_g4`, salado con la RFID `g+14`) **solo se valida si `a2[L+5]==0`**
+  (0x19B6); con ese byte ≠ 0 se despacha sin comprobar CRC.
+- **Ubicación:** `nfc_t4t_session_loop` (0x18C4: cmd5 0x1AFE, reset *flag* 0x1C16, set v6[0] 0x1C20,
+  READ 0x1C9C, *gate* CRC 0x19B6), `nfc_cmd_dispatch_aes_auth` (0x2980/0x2998),
+  `app_clock_timeout_stop_reset_flags` (0xCB94). Identidad: `0x200029EA` (`g_node_radio_ids+2`).
+  Mecánica (sin APDUs ejecutables ni identidades) en [`nfc-identity-leak-mechanism.md`](nfc-identity-leak-mechanism.md).
+- **Recomendación:** no servir identidad de nodo sin autenticar; exigir la auth AES antes de cualquier
+  respuesta con datos de direccionamiento; validar el CRC propietario siempre (no condicionado a un byte
+  del propio paquete).
+- **Confianza:** **alta** — ruta reversada a byte y **confirmada sobre silicio en 3 unidades propias**.
 
 
 
@@ -421,6 +472,7 @@ uno. Tabla de equivalencia:
 | F-10 | V-9 | OOB write en parser APDU NFC (UPDATE BINARY) |
 | F-11 | V-10 ⭑ | Suplantación de contenido/precio de pantalla por RF |
 | F-12 | V-11 | Control no autenticado de parámetros/LED por RF (clases de comando en claro) |
+| F-13 | V-12 | Fuga de identidad de nodo por NFC sin autenticar (`cmd 5` + cadena de reset de *flag*) |
 
 ⭑ = cadena de mayor impacto de negocio (F-09 recupera la clave → F-11 falsifica el precio a escala).
 

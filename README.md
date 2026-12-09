@@ -3,8 +3,8 @@
 <p align="center">
   <img src="https://img.shields.io/badge/target-TI%20CC2640R2F-E10600" alt="target">
   <img src="https://img.shields.io/badge/arch-ARM%20Cortex--M3%20·%20Thumb--2-1f6feb" alt="arch">
-  <img src="https://img.shields.io/badge/security%20findings-11-d0021b" alt="findings">
-  <img src="https://img.shields.io/badge/PoCs-8-2ea043" alt="pocs">
+  <img src="https://img.shields.io/badge/security%20findings-13-d0021b" alt="findings">
+  <img src="https://img.shields.io/badge/PoCs-9-2ea043" alt="pocs">
   <img src="https://img.shields.io/badge/tooling-IDA%20Pro%20·%20Hex--Rays-8957e5" alt="ida">
   <img src="https://img.shields.io/badge/license-MIT-3fb950" alt="license">
 </p>
@@ -12,7 +12,7 @@
 > ## 🏷️ TL;DR
 > **Bottom-up reverse engineering of a retail Electronic Shelf Label: firmware architecture, security findings and an emulated NFC-to-display threat chain.**
 >
-> One unprovisioned lab tag. AI-assisted static analysis and partial firmware emulation, with PCB correlation and a reported hardware NFC SELECT check. No demonstrated end-to-end RF attack or provisioned-key extraction in the published evidence.
+> The researcher's own lab tags. AI-assisted static analysis plus partial firmware emulation and PCB correlation — and, on those units in the lab, demonstrated results: pre-auth NFC extraction of the provisioned transport key (F-09), RF control of the LED and of the e-paper image with autonomous refresh (F-11/F-12), and an unauthenticated NFC node-identity leak over 3 units (F-13). Fleet-wide scope (other units sharing key/config) is **not** demonstrated. No key value, exploit or RF emitter is published.
 
 ![Resumen: análisis estático, emulación parcial y hardware](docs/overview.svg)
 
@@ -33,8 +33,10 @@ pero **sin firma**. Placa `HS_EL5102`.
 | Sección | Qué encontrarás |
 | --- | --- |
 | 📐 [Arquitectura del firmware](docs/firmware-architecture.md) | Arranque, RTOS, RF dual-PHY, FSM del protocolo, BIM, pipeline EPD (§12), NFC (§13) y evidencia física (§14) |
-| 🛡️ [Hallazgos de seguridad](docs/security-findings.md) | Los 11 hallazgos (F-01…F-11, incluido F-06 informativo): severidad, precondición, impacto y cadena |
-| 🧪 [PoCs educativas](pocs/POCS-README.md) | Índice, alcance y entorno de las 8 PoCs: emulación Unicorn parcial, render Python y modelos HackRF TX/RX |
+| 🛡️ [Hallazgos de seguridad](docs/security-findings.md) | Los 13 hallazgos (F-01…F-13, incluido F-06 informativo): severidad, precondición, impacto y cadena |
+| 📶 [Control por RF (LED e imagen)](docs/rf-control-mechanism.md) | Mecánica del control por RF del LED y de la entrega de imagen al panel (F-11/F-12), redactada a solo-mecánica |
+| 🔐 [Fuga de identidad por NFC](docs/nfc-identity-leak-mechanism.md) | Mecánica del comando `cmd 5` que filtra la identidad de nodo sin autenticar (F-13), redactada |
+| 🧪 [PoCs educativas](pocs/POCS-README.md) | Índice, alcance y entorno de las 9 PoCs: emulación Unicorn parcial, render Python y modelos HackRF TX/RX |
 | 📓 [Diario de reversing](docs/reversing-log.md) | Registro append-only de todo el naming (dirección, antiguo→nuevo, confianza) |
 | 🧩 [Extractos del IDB](docs/idb-excerpts.md) | Muestras de pseudocódigo decompilado de funciones clave |
 | 📡 [Validación RF](docs/rf-capture-findings.md) | Captura SDR **pasiva** (HackRF) que confirma la capa física del *heartbeat*: 2401 MHz, sync `0x52567853`, CRC-16/AUG-CCITT (verificado en 5/5 tramas) |
@@ -47,11 +49,11 @@ pero **sin firma**. Placa `HS_EL5102`.
 
 - 🔬 **Bottom-up function analysis** (app + bootloader/BIM) in **IDA Pro / Hex-Rays**, documented in the reversing log. The complete IDB is not distributed, so the function total is not independently reproducible from this repository.
 - 📡 **Proprietary dual-PHY RF** (2-FSK GenFSK + BLE5 PHY, not a BLE stack): application framing, AES-ECB session block and node-salted CRC documented. The physical-layer parameters have now been **confirmed against a real capture** (passive HackRF recording of a tag heartbeat): 2401 MHz, 2-GFSK 100 kbaud, sync `0x52567853` (matches `g_node_radio_ids`), no whitening, CRC-16/AUG-CCITT — see [RF capture](docs/rf-capture-findings.md).
-- 🖼️ **E-paper image + OTA pipeline**: the analyzed paths lack a signature/MAC. Acceptance logic is exercised in emulation; AES and hardware interactions are modeled or stubbed.
-- 🔑 **Pre-auth NFC out-of-bounds read** (F-09): synthetic-key disclosure in emulation, with a conditional chain to **display / price spoofing** (F-11). Provisioned hardware extraction and the complete over-the-air chain are not demonstrated here.
-- 🧪 **8 educational PoCs** — Partial Unicorn emulation + Python rendering and HackRF IQ models. No live attack; default `0xFF` keys; TX off by default.
+- 🖼️ **E-paper image + OTA pipeline**: the analyzed paths lack a signature/MAC. Acceptance logic is exercised in emulation; and on the researcher's own lab units, **image delivery over RF with autonomous panel refresh has been demonstrated** (the class-0x80 command itself triggers the refresh) — see [RF control](docs/rf-control-mechanism.md).
+- 🔑 **Pre-auth NFC out-of-bounds read** (F-09): on a provisioned own unit, **extraction of the real transport key has been demonstrated** over the unauthenticated NFC path (key value not published). This enables the chain to **display / price spoofing** (F-11, also lab-demonstrated). Fleet-wide reach (other units sharing the key) is not demonstrated.
+- 🧪 **9 educational PoCs** — Partial Unicorn emulation + Python rendering and HackRF IQ models. No live attack; default `0xFF` keys; TX off by default.
 - 🔩 **Cross-checked against the physical PCB** (chip IDs, debug header, LED & UART pinout).
-- 🛡️ **11 research findings** (F-01…F-11), including informational F-06, plus a PSIRT notification draft. These are not 11 vendor-confirmed vulnerabilities.
+- 🛡️ **13 research findings** (F-01…F-13), including informational F-06, plus a PSIRT notification draft. These are not 13 vendor-confirmed vulnerabilities.
 
 > ⚠️ **Firmware, IDA database and TI SDK symbols are NOT included** (proprietary). Research / educational use only.
 
@@ -59,13 +61,17 @@ pero **sin firma**. Placa `HS_EL5102`.
 
 ## Estado de la evidencia
 
-El análisis corresponde a **una unidad sin aprovisionar**. Se separan el análisis estático, la
-emulación de funciones concretas con periféricos sustituidos y las pruebas físicas descritas.
-La comprobación NFC física documentada se limita a activación y primer `SELECT` sin autenticación;
-**no demuestra la extracción de una clave de una unidad aprovisionada ni la cadena RF completa**.
-El alcance entre etiquetas depende de si comparten clave y configuración, dato no confirmado.
-El repositorio incluye borradores de comunicación, **no constancia de envío, acuse del fabricante,
-validación independiente ni CVE**. Véase la [revisión de consistencia](docs/consistency-review.md).
+El trabajo se realizó sobre **unidades propias del investigador**, en banco de laboratorio aislado.
+Se separan el análisis estático, la emulación de funciones concretas con periféricos sustituidos y
+las **pruebas físicas sobre hardware propio**. Sobre esas unidades se han **demostrado físicamente**:
+la **extracción de la clave de transporte aprovisionada por NFC sin autenticar** (F-09), el **control
+del LED y la entrega de imagen por RF con refresco autónomo del panel** (F-11/F-12), y la **fuga de
+identidad de nodo por NFC** (F-13, en 3 unidades). **No** se ha demostrado el **alcance a todo un
+parque** (depende de que otras unidades compartan clave y configuración, dato no confirmado), ni la
+sustitución OTA de firmware end-to-end sobre el dispositivo. **No se publican** valores de clave,
+exploits ni emisores de RF. El repositorio incluye borradores de comunicación, **no constancia de
+envío, acuse del fabricante, validación independiente ni CVE**. Véase la
+[revisión de consistencia](docs/consistency-review.md).
 
 ---
 
@@ -107,17 +113,21 @@ El firmware **no verifica autenticidad criptográfica**:
 - El AES-128 va en **modo ECB sin MAC** y solo cifra el transporte: toda la seguridad del canal
   cuelga del secreto de una **clave simétrica de transporte** provisionada por radio.
 
-Once hallazgos (F-01…F-11, incluido F-06 informativo), entre ellos:
+Trece hallazgos (F-01…F-13, incluido F-06 informativo), entre ellos:
 
 - **F-01**: ausencia de firma en la OTA.
 - **F-07**: AES-ECB sin MAC.
-- **F-09** ⭑: lectura OOB pre-auth en el parser NFC que filtra la clave de transporte.
+- **F-09** ⭑: lectura OOB pre-auth en el parser NFC que filtra la clave de transporte — **extracción
+  de la clave aprovisionada demostrada sobre hardware propio** (valor no publicado).
 - **F-10**: escritura OOB en el mismo parser.
-- **F-11** ⭑: suplantación de contenido/precio de pantalla por RF.
+- **F-11** ⭑: suplantación de contenido/precio de pantalla por RF — **entrega de imagen y refresco
+  demostrados en banco** sobre unidades propias.
+- **F-12**: control de LED/parámetros por RF **sin autenticar** — **LED encendido por RF demostrado**.
+- **F-13**: fuga de identidad de nodo por NFC sin autenticar (`cmd 5`) — **demostrada en 3 unidades**.
 
-La cadena **F-09 → clave → F-11** permite falsificar precios **como impacto potencial**,
-condicionado a la extracción efectiva de la clave, a la compatibilidad RF y al ámbito real de
-claves compartidas. No se ha acreditado ese alcance en campo.
+La cadena **F-09 → clave → F-11** (extraer la clave por NFC y luego suplantar el contenido por RF) se
+ha **demostrado en banco sobre las unidades propias del investigador**. El **alcance a un parque**
+—que otras unidades compartan clave y configuración— **sigue sin acreditarse**.
 
 Detalle y modelo de amenaza en
 [`docs/security-findings.md`](docs/security-findings.md).

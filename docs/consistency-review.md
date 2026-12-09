@@ -61,3 +61,22 @@ La revisión no cambia los algoritmos ni añade capacidades de ataque.
 Esta revisión corrige la presentación de la evidencia, no certifica que los hallazgos sean
 explotables ni los descarta. Una validación física futura debe registrar condiciones,
 resultados positivos y negativos y ámbito exacto, sin publicar secretos.
+
+## Actualización 2026-12-09 — validación física sobre hardware propio
+
+Desde la revisión del 2026-11-15 se han realizado **pruebas físicas sobre las unidades propias del
+investigador** (banco de laboratorio aislado) que **superan** varios de los "límites abiertos"
+anteriores. Lo demostrado, calibrado a lo que realmente ocurrió:
+
+| Antes (2026-11-15) | Ahora (demostrado en banco, hardware propio) |
+|---|---|
+| Extracción de clave aprovisionada **no acreditada** (solo primer SELECT) | **F-09 demostrado**: extracción de la **clave de transporte real** de una unidad **aprovisionada** por el camino NFC pre-auth (READ BINARY OOB), sin challenge-response AES. **El valor de la clave NO se publica.** |
+| Envío RF y actualización de pantalla física **no acreditados** | **F-11/F-12 demostrados**: control del **LED por RF** y **entrega de imagen por RF con refresco autónomo del panel** (el propio comando 0x80 dispara el refresco); además actualización **repetible y multi-etiqueta** con confirmación por el canal de respuesta. |
+| — | **F-13 demostrado** en **3 unidades**: fuga de identidad de nodo por NFC sin autenticar (`cmd 5`). |
+
+**Límites que siguen abiertos:** el **alcance a un parque** (que otras unidades compartan clave y
+configuración) **no se ha demostrado**; tampoco la **sustitución OTA de firmware end-to-end** sobre el
+dispositivo. No consta validación independiente, aceptación del fabricante ni CVE. **No se publican**
+valores de clave, exploits, emisores de RF ni identidades de unidades; la mecánica se documenta en
+[`rf-control-mechanism.md`](rf-control-mechanism.md) y
+[`nfc-identity-leak-mechanism.md`](nfc-identity-leak-mechanism.md).
