@@ -4,7 +4,7 @@
   <img src="https://img.shields.io/badge/target-TI%20CC2640R2F-E10600" alt="target">
   <img src="https://img.shields.io/badge/arch-ARM%20Cortex--M3%20·%20Thumb--2-1f6feb" alt="arch">
   <img src="https://img.shields.io/badge/security%20findings-13-d0021b" alt="findings">
-  <img src="https://img.shields.io/badge/PoCs-9-2ea043" alt="pocs">
+  <img src="https://img.shields.io/badge/PoCs-16-2ea043" alt="pocs">
   <img src="https://img.shields.io/badge/tooling-IDA%20Pro%20·%20Hex--Rays-8957e5" alt="ida">
   <img src="https://img.shields.io/badge/license-MIT-3fb950" alt="license">
 </p>
@@ -36,7 +36,7 @@ pero **sin firma**. Placa `HS_EL5102`.
 | 🛡️ [Hallazgos de seguridad](docs/security-findings.md) | Los 13 hallazgos (F-01…F-13, incluido F-06 informativo): severidad, precondición, impacto y cadena |
 | 📶 [Control por RF (LED e imagen)](docs/rf-control-mechanism.md) | Mecánica del control por RF del LED y de la entrega de imagen al panel (F-11/F-12), redactada a solo-mecánica |
 | 🔐 [Fuga de identidad por NFC](docs/nfc-identity-leak-mechanism.md) | Mecánica del comando `cmd 5` que filtra la identidad de nodo sin autenticar (F-13), redactada |
-| 🧪 [PoCs educativas](pocs/POCS-README.md) | Índice, alcance y entorno de las 9 PoCs: emulación Unicorn parcial, render Python y modelos HackRF TX/RX |
+| 🧪 [PoCs educativas](pocs/POCS-README.md) | Índice, alcance y entorno de las 16 PoCs (una por hallazgo F-01…F-13, salvo F-05/F-06): emulación Unicorn, demostraciones cripto, render y modelos HackRF |
 | 📓 [Diario de reversing](docs/reversing-log.md) | Registro append-only de todo el naming (dirección, antiguo→nuevo, confianza) |
 | 🧩 [Extractos del IDB](docs/idb-excerpts.md) | Muestras de pseudocódigo decompilado de funciones clave |
 | 📡 [Validación RF](docs/rf-capture-findings.md) | Captura SDR **pasiva** (HackRF) que confirma la capa física del *heartbeat*: 2401 MHz, sync `0x52567853`, CRC-16/AUG-CCITT (verificado en 5/5 tramas) |
@@ -51,7 +51,7 @@ pero **sin firma**. Placa `HS_EL5102`.
 - 📡 **Proprietary dual-PHY RF** (2-FSK GenFSK + BLE5 PHY, not a BLE stack): application framing, AES-ECB session block and node-salted CRC documented. The physical-layer parameters have now been **confirmed against a real capture** (passive HackRF recording of a tag heartbeat): 2401 MHz, 2-GFSK 100 kbaud, sync `0x52567853` (matches `g_node_radio_ids`), no whitening, CRC-16/AUG-CCITT — see [RF capture](docs/rf-capture-findings.md).
 - 🖼️ **E-paper image + OTA pipeline**: the analyzed paths lack a signature/MAC. Acceptance logic is exercised in emulation; and on the researcher's own lab units, **image delivery over RF with autonomous panel refresh has been demonstrated** (the class-0x80 command itself triggers the refresh) — see [RF control](docs/rf-control-mechanism.md).
 - 🔑 **Pre-auth NFC out-of-bounds read** (F-09): on a provisioned own unit, **extraction of the real transport key has been demonstrated** over the unauthenticated NFC path (key value not published). This enables the chain to **display / price spoofing** (F-11, also lab-demonstrated). Fleet-wide reach (other units sharing the key) is not demonstrated.
-- 🧪 **9 educational PoCs** — Partial Unicorn emulation + Python rendering and HackRF IQ models. No live attack; default `0xFF` keys; TX off by default.
+- 🧪 **16 educational PoCs** — one per finding (F-01…F-13, except the hardware/informational F-05/F-06): partial Unicorn emulation, crypto demos, Python rendering and HackRF IQ models. No live attack; default `0xFF`/synthetic keys; TX off by default.
 - 🔩 **Cross-checked against the physical PCB** (chip IDs, debug header, LED & UART pinout).
 - 🛡️ **13 research findings** (F-01…F-13), including informational F-06, plus a PSIRT notification draft. These are not 13 vendor-confirmed vulnerabilities.
 

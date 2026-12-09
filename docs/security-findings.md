@@ -98,6 +98,8 @@ depuración del SoC están habilitadas (F-05).
   (`hal_flash_write_protect_17_sectors`), que además se pierde en cada reset.
 - **Impacto:** sobrescritura del **propio BIM** o del **CCFG** → bricking persistente o gestor de
   arranque modificado.
+- **PoC (emulación):** `pocs/ota_f02_poc.py` — el verify real (0x4948) acepta imágenes con `dst` en
+  el BIM (0x1E000) o CCFG y escribe el registro OTA con ese destino, sin validar rango.
 - **Confianza:** alta.
 
 ### F-03 · Escritura fuera de límites por índice de bloque en la descarga OTA
@@ -127,6 +129,8 @@ depuración del SoC están habilitadas (F-05).
 - **Mitigación recomendada:** **rechazar índices cuyo destino supere `0x1CFFF`** (no basta `idx ≤ 6000`).
 - **Ubicación:** `app_cmd_h20_image_block_store` (0x5818), `cb` (0xC74C),
   `app_bitmap_clear_bit_checked` (0xB778), bitmap `0x20001E34`.
+- **PoC (emulación):** `pocs/ota_f03_poc.py` — conduce el handler real (0x5818) con varios `idx` y
+  captura el destino que recibe `cb`; `idx=2945` → `0x1D600` (registro OTA del BIM), sin clamp.
 - **Confianza:** alta en la mecánica y el mapa de direcciones; media en el encadenamiento completo con
   el BIM (depende del estado de borrado de la NV en el momento del ataque).
 
@@ -134,6 +138,8 @@ depuración del SoC están habilitadas (F-05).
 - **Severidad:** Media.
 - **Descripción:** el apply no compara versión; el magic es solo pendiente/aplicado. Una imagen
   anterior (p. ej. con un fallo conocido) se acepta igual.
+- **PoC (emulación):** `pocs/ota_f04_poc.py` — el verify real acepta una imagen antigua igual que una
+  nueva; el registro OTA no lleva versión que el BIM pueda comparar.
 - **Confianza:** alta.
 
 ### F-05 · Interfaces de depuración y acceso físico habilitados
@@ -214,6 +220,8 @@ depuración del SoC están habilitadas (F-05).
 - **Ubicación:** `Crypto_Operations` (0x2EF0), `crypto_aes128_ecb_decrypt_block` (0x8C7C),
   `crypto_aes128_ecb_encrypt_block` (0x8CFA), `app_aes_block16_session_by_keysel` (0x9954),
   `app_aes_block16_ota_image` (0x8AF8).
+- **PoC (demostración cripto):** `pocs/aes_ecb_f07_poc.py` — con clave ficticia: bloques de plaintext
+  iguales → ciphertext igual (fuga de patrón) y reordenado de bloques descifra sin detección (sin MAC).
 - **Recomendación:** modo autenticado (AES-GCM/CCM, soportado por el motor) con nonce único.
 - **Confianza:** alta.
 
@@ -252,6 +260,9 @@ depuración del SoC están habilitadas (F-05).
 - **Recomendación:** nonce del reto desde el **TRNG** (fresco por sesión) con antirreplay; auth
   mutua y modo autenticado (CCM/GCM); no reutilizar la clave entre unidades; mantener la clave NFC
   separada de la de transporte (ya lo está).
+- **PoC (demostración cripto):** `pocs/nfc_f08_poc.py` — con clave ficticia: el reto-respuesta
+  `AES-ECB(clave,nonce)` es determinista → **replay** de un par (nonce,respuesta) capturado si el nonce
+  se reutiliza (no hay TRNG); datos del canal sin MAC.
 - **Confianza:** alta en las precondiciones de auth del canal legítimo; media-alta en la mecánica;
   el refresco exacto del nonce no se confirmó estáticamente (firme: no hay TRNG).
 
@@ -315,6 +326,8 @@ depuración del SoC están habilitadas (F-05).
   Por tanto **NFC no es vector de modificación de pantalla**; F-10 queda como corrupción/DoS de GPRAM,
   sin ruta al display. Detalle en §12.6.1 de `firmware-architecture.md`.
 - **Ubicación:** `nfc_t4t_session_loop` (0x18C4), `memcpy` en **0x1BA8**.
+- **PoC (emulación):** `pocs/nfc_f10_poc.py` — un UPDATE BINARY con `P1/P2` grandes hace que el
+  `memcpy` real escriba en `0x11000000 + 256·P1 + P2` (destino que dicta el lector), pre-auth.
 - **Recomendación:** validar offset+longitud contra el tamaño del fichero antes del `memcpy`.
 - **Confianza:** alta en el OOB; media en el alcance (no se exploró explotación hacia control de
   flujo).
@@ -447,6 +460,9 @@ depuración del SoC están habilitadas (F-05).
 - **Recomendación:** no servir identidad de nodo sin autenticar; exigir la auth AES antes de cualquier
   respuesta con datos de direccionamiento; validar el CRC propietario siempre (no condicionado a un byte
   del propio paquete).
+- **PoC (emulación):** `pocs/nfc_f13_poc.py` — dribla la FSM real; con el flag de puerta en 0 y
+  `Lc==5`, el firmware copia 20 B de identidad (sintética plantada) y los emite, con la auth nunca
+  invocada (`nfc_cmd_dispatch_aes_auth` no ejecutado).
 - **Confianza:** **alta** — ruta reversada a byte y **confirmada sobre silicio en 3 unidades propias**.
 
 

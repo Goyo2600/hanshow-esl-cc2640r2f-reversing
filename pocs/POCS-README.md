@@ -1,11 +1,17 @@
 # PoCs educativas — firmware ESL Hanshow (CC2640R2F)
 
-Nueve scripts educativos de distinto alcance. Los basados en **Unicorn** ejecutan funciones
+Dieciséis scripts educativos de distinto alcance. Los basados en **Unicorn** ejecutan funciones
 seleccionadas del firmware de una unidad **sin aprovisionar**, con periféricos/RTOS sustituidos
-y claves sintéticas o por defecto. **Seis** scripts importan Unicorn; el render
-`epd_hola_mundo_poc.py` y los dos scripts **HackRF TX/RX son modelos Python**, no emulación
-del firmware. Acompañan a [arquitectura](../docs/firmware-architecture.md) y
-[hallazgos](../docs/security-findings.md).
+y claves sintéticas o por defecto. **Once** scripts importan Unicorn; **dos**
+(`aes_ecb_f07_poc.py`, `nfc_f08_poc.py`) son demostraciones **criptográficas** en Python (clave
+ficticia, sin firmware); el render `epd_hola_mundo_poc.py` y los dos scripts **HackRF TX/RX son
+modelos Python**, no emulación del firmware. Acompañan a
+[arquitectura](../docs/firmware-architecture.md) y [hallazgos](../docs/security-findings.md).
+
+**Cobertura por hallazgo (F-01…F-13):** F-01 `ota_f01`, F-02 `ota_f02`, F-03 `ota_f03`,
+F-04 `ota_f04`, **F-05** y **F-06** sin PoC posible (ver nota al final), F-07 `aes_ecb_f07`,
+F-08 `nfc_f08`, F-09 `nfc_f09`, F-10 `nfc_f10`, F-11 `epd_delivery`/`rf_to_epd`, F-12 `rf_led_unauth`,
+F-13 `nfc_f13`.
 
 > **Alcance y límites.** La emulación parcial no prueba interoperabilidad con hardware ni
 > explotación en campo. TX genera IQ y tiene una opción de emisión con confirmación,
@@ -14,9 +20,12 @@ del firmware. Acompañan a [arquitectura](../docs/firmware-architecture.md) y
 > pero admite una clave configurable. Los 4 parámetros PHY del TX, antes pendientes, ya están
 > **confirmados por una captura SDR real** (HackRF, recepción pasiva de un *heartbeat*); ver
 > [rf-capture-findings](../docs/rf-capture-findings.md).
-> La cadena completa NFC → clave de una unidad aprovisionada → RF → pantalla no está
-> demostrada por la evidencia publicada. El [guion PSIRT](../disclosure/psirt-demo-guion.md)
-> es una propuesta, no constancia de ejecución ni de contacto con el fabricante.
+> **Estas PoC son de emulación/demostración:** no transmiten ni ejecutan material armado. La
+> validación **física** de la cadena (extracción de clave por NFC, control por RF del LED y de la
+> imagen) se realizó aparte, sobre **unidades propias en laboratorio**, y se documenta en los
+> hallazgos F-09/F-11/F-12 (no se publican claves, identidades ni emisores). El alcance a un parque
+> sigue sin demostrarse. El [guion PSIRT](../disclosure/psirt-demo-guion.md) es una propuesta, no
+> constancia de contacto con el fabricante.
 
 ## Entorno
 
@@ -52,6 +61,13 @@ Imágenes que cargan los PoC (en la raíz del proyecto):
 | `rf_hackrf_tx_poc.py` | **Transmisión RF con HackRF**: construye la trama (beacon 6B claro / sesión 26B AES) y la sintetiza a **2-FSK IQ** para `hackrf_transfer` | §7 / protocolo | parámetros PHY **confirmados por captura SDR** (2-FSK 100/500 kbaud, freq=2400+canal/2, sync `0x52567853`, CRC-16/AUG-CCITT, AES-ECB); ver [rf-capture-findings](../docs/rf-capture-findings.md) |
 | `rf_hackrf_rx_poc.py` | **Recepción/análisis RF con HackRF**: captura IQ (`hackrf_transfer -r`), demodula 2-FSK y **deduce los 4 parámetros de capa física** marcados `[VERIFICAR]` en el TX (preámbulo, sync word, whitening, CRC HW) | §7 / protocolo | demodulador FM + inferencia por CRC (numpy); valida el round-trip con el TX PoC sin hardware (`selftest`) |
 | `rf_led_unauth_poc.py` | **Control no autenticado de LED/parámetros por RF**: dribla la FSM real con una trama **clase 0x80 (en claro)** — la puerta AES **no se invoca** — y alcanza el control de LED/patrón **sin la clave** (gated solo por un id de 2 B broadcast) | F-12 / V-11 | `app_proto_state_machine`, `app_cmd_type_to_handler_idx`, `app_cmd_h80_params` (0x7108), `app_led_params_apply_post_sems`, `app_led_set_three_on` |
+| `nfc_f13_poc.py` | **Fuga de identidad de nodo por NFC sin autenticar** (`cmd 5`): con el flag de puerta en 0 y `Lc==5`, el firmware copia 20 B de identidad (identidad **sintética** plantada) y los emite, con la auth nunca invocada | F-13 | `nfc_t4t_session_loop` (0x18C4, cmd5 0x1AFE), `g_nfc_tag_identity` (0x200029EA) |
+| `nfc_f10_poc.py` | **OOB write en el parser APDU NFC** (UPDATE BINARY): el `memcpy` real escribe en `0x11000000 + 256·P1 + P2` (destino que dicta el lector, sin clamp), pre-auth | F-10 / V-9 | `nfc_t4t_session_loop` (0x18C4, UPDATE 0x1BA8), `memcpy___` |
+| `ota_f02_poc.py` | **OTA del BIM sin validar destino/longitud**: el verify real acepta imágenes con `dst` en el BIM (0x1E000) o CCFG y escribe el registro OTA con ese `dst` | F-02 / V-2 | `app_ota_image_verify_and_reset` (0x4948) |
+| `ota_f03_poc.py` | **OOB write por índice de bloque OTA**: el handler real enruta `idx` del paquete a `dest=0xF000+20·(idx−1)` sin clamp; `idx=2945` → `0x1D600` (registro OTA del BIM) | F-03 / V-3 | `app_cmd_h20_image_block_store` (0x5818), `cb` (0xC74C) |
+| `ota_f04_poc.py` | **Sin anti-rollback**: el verify real acepta una imagen **antigua** igual que una nueva; el registro OTA no lleva versión | F-04 / V-4 | `app_ota_image_verify_and_reset` (0x4948) |
+| `aes_ecb_f07_poc.py` | **AES-ECB sin MAC** (demostración cripto): bloques iguales → ciphertext igual (fuga de patrón) y reordenado de bloques descifra sin detección (maleabilidad) | F-07 / V-6 | Ninguno: cripto Python con clave ficticia |
+| `nfc_f08_poc.py` | **Challenge-response NFC AES-ECB débil** (demostración cripto): respuesta determinista (sin TRNG) → **replay** de un par (nonce,resp) capturado; datos sin MAC | F-08 / V-7 | Ninguno: cripto Python con clave ficticia |
 
 ### `nfc_f09_poc.py`
 Desde una sesión NFC **fría** (sin auth), inyecta `SELECT → SELECT → READ BINARY` con
@@ -142,6 +158,57 @@ Tres subcomandos:
 > RX es pasivo; no extrae ni descifra claves (el cuerpo de sesión sigue siendo AES-ECB) — solo
 > reconstruye la **estructura de capa física** que faltaba para documentar el protocolo.
 
+### `nfc_f13_poc.py`
+Dribla la FSM real de `nfc_t4t_session_loop` desde sesión fría (0→3→4). Con el flag de puerta
+`byte_20003C4B` en 0 y una trama cuyo `Lc==5` (y que no es un SELECT), el firmware entra en el
+camino de `cmd 5`: hace `memcpy(v6+97, g_nfc_tag_identity, 0x14)` y emite los 20 B por el FIFO, con
+el flag de auth siempre en 0 y `nfc_cmd_dispatch_aes_auth` **nunca** ejecutado. La identidad se
+**planta sintética** (`SYNTHETIC-NODE-ID-20`), no es la de ninguna unidad. En hardware real el flag
+se baja encadenando operaciones T4T estándar; aquí se parte de flag=0 para aislar la fuga.
+
+### `nfc_f10_poc.py`
+Reutiliza la secuencia `SELECT→SELECT` y envía un **UPDATE BINARY** con `P1/P2` grandes: el `memcpy`
+real del firmware escribe en `dest = 0x11000000 + 256·P1 + P2` (sin comprobar rango), confirmado
+leyendo el marcador aterrizado en esa dirección GPRAM elegida por el lector. Pre-auth (la puerta AES
+no interviene). No escribe flash de la app; demuestra el destino controlado y la ausencia de clamp.
+
+### `ota_f02_poc.py`
+Fabrica imágenes OTA válidas (MD5 correcto, clave ficticia) con `dst` apuntando **fuera de la app**
+—al BIM (0x1E000) y al CCFG— y ejecuta el verify real `app_ota_image_verify_and_reset`: las **acepta**
+y escribe el registro OTA (`magic 0x66886688`) con ese `dst`. El BIM copiaría `len` bytes ahí sin
+acotar ⇒ sobrescritura del propio bootloader. Encadena con F-01 (forjar el registro) o F-03.
+
+### `ota_f03_poc.py`
+Conduce el handler real `app_cmd_h20_image_block_store` con varios índices de bloque y captura el
+destino que recibe `cb` (`ProgramFlash`), interceptado (no se escribe flash). Confirma `idx=1→0xF000`,
+`idx=2867→0x1CFE8` (fin de staging) e `idx=2945→0x1D600` (**fuera de staging**, el registro OTA del
+BIM): el destino lo fija el `idx` del paquete, sin clamp. Precondición real: clave de transporte (el
+bloque se valida AES+CRC antes de escribir); el PoC aísla el fallo de bounds-check posterior.
+
+### `ota_f04_poc.py`
+Ejecuta el verify real sobre una imagen "nueva" y otra "antigua" (ambas válidas) y muestra que **las
+dos se aceptan**: no hay comparación de versión/secuencia y el registro OTA no lleva versión, así que
+el BIM no puede rechazar un downgrade (reinstalar una build vieja con un fallo conocido).
+
+### `aes_ecb_f07_poc.py`
+Demostración criptográfica (sin firmware, clave **ficticia**): (a) con bloques de plaintext repetidos,
+el ciphertext AES-ECB repite bloques idénticos (fuga de patrón, p. ej. en zonas planas de una imagen
+e-paper); (b) reordenar dos bloques de ciphertext produce un plaintext manipulado que descifra sin
+error alguno (maleabilidad por ausencia de MAC/encadenamiento). Ilustra la propiedad del **modo**.
+
+### `nfc_f08_poc.py`
+Demostración criptográfica (sin firmware, clave **ficticia**): el reto-respuesta `AES-ECB(clave,nonce)`
+es **determinista**; como el firmware no usa el TRNG, un `nonce` reutilizado permite **replay** de un
+par (nonce, respuesta) capturado sin conocer la clave; y los datos del canal (AES-ECB sin MAC) filtran
+patrón y son reordenables. Modela por qué el canal privilegiado NFC es débil aun con clave secreta.
+
+### PoC no aplicables: F-05 y F-06
+- **F-05 (interfaces de depuración / acceso físico):** es un **hecho de hardware/configuración**
+  (cabecera JTAG/SWD poblada, `CDBGEN`), no una ruta de código ejecutable en emulación. No admite PoC
+  de firmware; la evidencia es la foto del PCB (§14.1 de la arquitectura) y la configuración de debug.
+- **F-06 (ruta de flash externa muerta):** hallazgo **informativo** (código de TI no alcanzable en
+  esta unidad). No hay comportamiento explotable que demostrar; por diseño no tiene PoC.
+
 ## Nota sobre el AES de transporte
 
 El AES de sesión (`app_aes_block16_session_by_keysel`) y el de la OTA usan el periférico
@@ -156,5 +223,6 @@ TX/RX implementan sus propias rutinas Python, no esas funciones del firmware.
 En las rutas OTA/display analizadas no se identificó firma ni MAC adicional a la
 **clave simétrica de transporte**. No debe confundirse con la clave NFC separada (F-08).
 El análisis describe `0xFF` en la unidad sin aprovisionar; el PoC NFC planta una clave sintética.
-La extracción de una clave de una unidad **aprovisionada** por F-09 es una hipótesis de impacto
-que exige validación física independiente; el SELECT físico descrito no la prueba.
+La extracción de una clave de una unidad **aprovisionada** por F-09 se demostró **físicamente sobre
+hardware propio** (ver F-09 en hallazgos); su **valor no se publica** y el alcance a un parque sigue
+condicionado a que otras unidades compartan clave.
