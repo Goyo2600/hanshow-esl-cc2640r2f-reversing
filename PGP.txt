@@ -1,0 +1,11 @@
+OpenPGP key fingerprint — Goyo2600
+Project: hanshow-esl-cc2640r2f-reversing
+
+    80D4 049E C855 DD36 7B47  DF95 7DE0 8151 4BBF 9E3B
+
+Key type : ed25519 [SC]
+Created  : 2026-12-16
+Expires  : 2028-12-15
+
+Use this fingerprint to verify, out-of-band, the OpenPGP public key
+shared for coordinated vulnerability disclosure.
