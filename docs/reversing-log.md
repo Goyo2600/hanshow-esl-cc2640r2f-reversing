@@ -1888,3 +1888,16 @@ Docs: POCS-README.md (fila + descripción + nota) y README.md (inventario: 6->8 
 - IDB: comentario en 0x2C7C. Guardado. Con esto el intérprete g_gfx_opcode_table queda 100% cubierto
   (opcodes 3,5,7,8,10-17 nombrados; 15 era el último hueco de detalle).
 - Docs: firmware-architecture.md §12.5 (tabla de cabecera 19B por opcode 3 vs 15) y F-11 refinado.
+
+## Erratas (2026-12-23)
+
+Revisión de direcciones contra el IDB. Corrige entradas anteriores de este registro (se mantienen por
+ser append-only) y se han propagado a `security-findings.md`, `rf-control-mechanism.md` y las PoCs:
+
+- `app_aes_block16_ota_image` está en **0xA8F8**, no en 0x8AF8 (en 0x8AF8 hay un dato, `off_8AF8`).
+  Afecta a las entradas de F-01 y del modo ECB.
+- `app_clock_timeout_stop_reset_flags` empieza en **0xCB80**; 0xCB94 es una instrucción interna.
+- `app_cmd40_subtype_to_handler_idx` empieza en **0xBB98**; 0xBBA8 es una instrucción interna.
+- F-12: el id de 2 B que valida `app_cmd_h80_params` (`word_20002B09`) **no** viaja en el heartbeat.
+  Es un parámetro de configuración con **valor de fábrica `0x48EC`**, fijado por
+  `app_led_pattern_params_defaults_init` (0xAFC4). Se retira la expresión "id broadcast".

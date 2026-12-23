@@ -80,7 +80,7 @@ depuración del SoC están habilitadas (F-05).
 - **Factor que determina el alcance:** **cuántas unidades comparten una misma clave** (por etiqueta /
   por gateway / por despliegue). Si la clave es común a un parque amplio, el compromiso de una sola
   unidad (F-05) escala a todo ese parque por RF. *Pendiente de confirmar con el fabricante.*
-- **Ubicación:** `app_aes_block16_session_by_keysel` (0x9954), `app_aes_block16_ota_image` (0x8AF8),
+- **Ubicación:** `app_aes_block16_session_by_keysel` (0x9954), `app_aes_block16_ota_image` (0xA8F8),
   `g_aes_key_sel` (0x20004014); verificación MD5 en `app_ota_image_verify_and_reset` (0x4948);
   `bim_ota_record_load_is_pending` (0x1F07C, antes mal llamada `app_flash_signature_check` — **no**
   verifica firma).
@@ -211,7 +211,7 @@ depuración del SoC están habilitadas (F-05).
 - **Severidad:** Media.
 - **Descripción:** transporte e imagen OTA se cifran con AES-128 en modo ECB (sin IV) y sin
   MAC ni firma sobre el resultado. Confirmado desde la app: dispatcher `Crypto_Operations`
-  (0x2EF0) sin ruta CTR; las envolturas (0x9954, 0x8AF8) invocan `CRYPTOAesEcb` con
+  (0x2EF0) sin ruta CTR; las envolturas (0x9954, 0xA8F8) invocan `CRYPTOAesEcb` con
   `bEncrypt=5` (descifrar), sin gestión de IV/nonce/contador ni encadenamiento.
 - **Impacto:** (a) fuga de patrones — bloques de 16 B idénticos → ciphertext idéntico; en
   imágenes e-paper revela estructura y permite detectar imágenes repetidas sin la clave;
@@ -219,7 +219,7 @@ depuración del SoC están habilitadas (F-05).
   detección; amplía la superficie de F-01.
 - **Ubicación:** `Crypto_Operations` (0x2EF0), `crypto_aes128_ecb_decrypt_block` (0x8C7C),
   `crypto_aes128_ecb_encrypt_block` (0x8CFA), `app_aes_block16_session_by_keysel` (0x9954),
-  `app_aes_block16_ota_image` (0x8AF8).
+  `app_aes_block16_ota_image` (0xA8F8).
 - **PoC (demostración cripto):** `pocs/aes_ecb_f07_poc.py` — con clave ficticia: bloques de plaintext
   iguales → ciphertext igual (fuga de patrón) y reordenado de bloques descifra sin detección (sin MAC).
 - **Recomendación:** modo autenticado (AES-GCM/CCM, soportado por el motor) con nonce único.
@@ -398,17 +398,19 @@ depuración del SoC están habilitadas (F-05).
   (estado 17 de la FSM los deja en claro). La **clase `0x80`** (clasificador `app_cmd_type_to_handler_idx`
   → handler idx 17 → `app_cmd_h80_params`, 0x7108) **actualiza parámetros de LED/patrón** y despierta la
   tarea de LED (`app_led_params_apply_post_sems` → `app_led_pattern_params_load_sanitize` + post de
-  semáforo). El **único filtro** es un `check_bytes` de **2 bytes de id** (`word_20002B09`), un id de
-  nodo/grupo que **viaja en claro** (va en el heartbeat / deriva del id de nodo). Además,
+  semáforo). El **único filtro** es un `check_bytes` de **2 bytes de id** (`pkt[4:6]` contra `word_20002B09`).
+  Ese id **no** es un secreto ni un id por unidad: es un parámetro de configuración cuyo **valor de
+  fábrica es `0x48EC`** (`48 EC` en el aire), fijado por `app_led_pattern_params_defaults_init`
+  (0xAFC4) y presente en el firmware. Además,
   `app_cmd_dispatch_by_id` (0xCE0C) con **id 180** y subcomando ASCII `'p'`(112)/`'r'`(114) →
   `app_cmd_p_r_led_sem_post_hard` → **`app_led_set_three_on`** (enciende los 3 LEDs DIO0/1/14). Ninguna
   de estas rutas requiere la **clave de transporte**.
 - **Impacto:** un atacante en proximidad RF, **sin la clave AES**, puede influir en el estado
-  observable (LEDs/patrón) y en parámetros de la etiqueta, gated solo por un id **broadcast**. Control
+  observable (LEDs/patrón) y en parámetros de la etiqueta, gated solo por un id con **valor de fábrica conocido** (`0x48EC`). Control
   **no autenticado**. (El cambio de imagen/precio sí necesita clave — eso es F-11; aquí el punto es que
   existen rutas de control que la puerta AES **no** protege.)
-- **Precondición:** enganche de sesión RF (sync word / id de nodo de fábrica, presentes y broadcast) +
-  el id de 2 B (broadcast). **No** requiere la clave de transporte.
+- **Precondición:** enganche de sesión RF (sync words derivadas de la identidad del nodo, que viaja en
+  claro en el heartbeat) + el id de 2 B (valor de fábrica `0x48EC`). **No** requiere la clave de transporte.
 - **Confirmación dinámica (emulación Unicorn):** `rf_led_unauth_poc.py` dribla la **máquina de estados
   real** (`app_proto_state_machine`) desde el estado 17 con una trama **clase 0x80** inyectada: la FSM
   **no invoca siquiera la puerta AES** (clase en claro por diseño), la clasifica al **handler 17** y
@@ -422,9 +424,10 @@ depuración del SoC están habilitadas (F-05).
   [`rf-control-mechanism.md`](rf-control-mechanism.md).
 - **Ubicación:** `app_cmd_type_to_handler_idx` (0xB7B8), `app_cmd_h80_params` (0x7108),
   `app_led_params_apply_post_sems` (0xAC24), `app_cmd_dispatch_by_id` (0xCE0C),
-  `app_cmd_p_r_led_sem_post_hard` (0xA694), `app_led_set_three_on` (0xCE5C).
+  `app_cmd_p_r_led_sem_post_hard` (0xA694), `app_led_set_three_on` (0xCE5C),
+  `app_led_pattern_params_defaults_init` (0xAFC4, id por defecto `0x48EC`).
 - **Recomendación:** autenticar también las clases de comando "en claro" (MAC/firma, o exigir sesión
-  cifrada para cualquier comando con efecto); no gatear control solo por un id broadcast.
+  cifrada para cualquier comando con efecto); no gatear control solo por un id constante de fábrica.
 - **Confianza:** **alta** — rutas y ausencia de AES verificadas en el IDB y por emulación del código
   real (FSM real).
 
@@ -439,7 +442,7 @@ depuración del SoC están habilitadas (F-05).
   respuesta, **sin pasar por la auth AES** (retorna antes del *gate*). Esos 20 B son: constante de
   sincronismo `g+2..5`, **Wakeup ID `g+6..8`**, **bytes de nodo `g+9`/`g+10`** y **RFID `g+14..17`**.
   El `cmd 5` solo se sirve con el *flag* interno `byte_20003C4B==0`, que la activación pone a 1
-  (`app_clock_timeout_stop_reset_flags` 0xCB94). **Pero el *flag* es reseteable con operaciones T4T
+  (`app_clock_timeout_stop_reset_flags` 0xCB80). **Pero el *flag* es reseteable con operaciones T4T
   normales** (READ de la plantilla NDEF → UPDATE que la re-escribe → UPDATE vacío que baja el *flag*),
   encadenadas en una sola activación ISO14443-4; tras ello, `cmd 5` entrega la identidad.
 - **Impacto:** un atacante con un lector ISO14443-4 (p. ej. Proxmark), **sin clave**, lee la identidad
@@ -455,7 +458,7 @@ depuración del SoC están habilitadas (F-05).
   (0x19B6); con ese byte ≠ 0 se despacha sin comprobar CRC.
 - **Ubicación:** `nfc_t4t_session_loop` (0x18C4: cmd5 0x1AFE, reset *flag* 0x1C16, set v6[0] 0x1C20,
   READ 0x1C9C, *gate* CRC 0x19B6), `nfc_cmd_dispatch_aes_auth` (0x2980/0x2998),
-  `app_clock_timeout_stop_reset_flags` (0xCB94). Identidad: `0x200029EA` (`g_node_radio_ids+2`).
+  `app_clock_timeout_stop_reset_flags` (0xCB80). Identidad: `0x200029EA` (`g_node_radio_ids+2`).
   Mecánica (sin APDUs ejecutables ni identidades) en [`nfc-identity-leak-mechanism.md`](nfc-identity-leak-mechanism.md).
 - **Recomendación:** no servir identidad de nodo sin autenticar; exigir la auth AES antes de cualquier
   respuesta con datos de direccionamiento; validar el CRC propietario siempre (no condicionado a un byte

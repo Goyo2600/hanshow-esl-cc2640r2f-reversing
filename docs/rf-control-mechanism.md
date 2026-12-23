@@ -91,7 +91,9 @@ El comando de clase **0x80** (sin cifrar) llega a `app_cmd_h80_params` (0x7108, 
 color/blanco, el número de ciclos y una máscara de qué DIO se apagan.
 
 **Validación:** el identificador de comando en `[4:6]` debe coincidir con un valor vivo en RAM
-(`off_71A0`, `0x20002B09`); si no, el firmware marca estado de error y no actúa. Este es el punto de
+(`off_71A0`, `0x20002B09`); si no, el firmware marca estado de error y no actúa. Ese valor es un
+parámetro de configuración cuyo **valor de fábrica es `0x48EC`** (`app_led_pattern_params_defaults_init`,
+0xAFC4): no es un secreto ni distingue unidades. Este es el punto de
 [F-12](security-findings.md): el camino al control del LED no está autenticado criptográficamente.
 
 ## 6. Entregar una imagen al panel

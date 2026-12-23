@@ -4,7 +4,7 @@
 #
 # Qué demuestra (DEMOSTRACIÓN criptográfica con clave FICTICIA; no toca el firmware ni la radio):
 #   El transporte y la imagen OTA se cifran con AES-128-ECB (sin IV) y SIN MAC/firma sobre el
-#   resultado (confirmado en el IDB: Crypto_Operations 0x2EF0, sin ruta CTR; envolturas 0x9954/0x8AF8
+#   resultado (confirmado en el IDB: Crypto_Operations 0x2EF0, sin ruta CTR; envolturas 0x9954/0xA8F8
 #   con CRYPTOAesEcb). Esto implica dos debilidades estructurales, independientes del secreto de la
 #   clave, que este script reproduce con una clave de ejemplo:
 #     (a) FUGA DE PATRÓN: bloques de 16 B de plaintext idénticos -> bloques de ciphertext idénticos.

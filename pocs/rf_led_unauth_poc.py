@@ -49,7 +49,7 @@ LED_SAN  = 0x8BFC     # app_led_pattern_params_load_sanitize   [stub]
 SEM_POST = 0xDF18     # Semaphore_post thunk                    [stub]
 EVT_POST = 0xDF50     # Event_post thunk                        [stub]
 CTX      = 0x20002C0B # g_proto_ctx (handler_idx,last,prev,state,next); state en +3
-ID_PTR   = 0x20002B09 # word_20002B09: id de 2B que valida el handler 0x80 (broadcast)
+ID_PTR   = 0x20002B09 # word_20002B09: id de 2B que valida el handler 0x80 (valor de fabrica 0x48EC)
 SENTINEL = 0xFFFFFFF0
 
 def base_uc():
@@ -152,7 +152,7 @@ print("=" * 80)
 
 uc0 = base_uc(); idv = uc0.mem_read(ID_PTR, 2)
 print("\n id de nodo/grupo exigido por el handler 0x80 (word_20002B09) = %02X %02X" % (idv[0], idv[1]))
-print(" (es un id broadcast: viaja en claro en el heartbeat; NO es la clave de transporte)")
+print(" (valor de fabrica 0x48EC fijado por app_led_pattern_params_defaults_init 0xAFC4; NO es la clave de transporte)")
 
 print("\n[A] Trama de CLASE 0x80 (en claro) por la maquina de estados real (estado 17):")
 a = run_fsm(0x80, idv)
